@@ -181,8 +181,8 @@ dialog{border:0;border-radius:18px;padding:0;width:min(720px,94vw);max-height:84
 <p style="color:var(--mut);font-size:14px;margin-top:0">Add the dates once they are announced. They show as Public Holiday on everyone's calendar unless a person changes their own day.</p>
 <form id="hForm" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><input type="date" id="hDate" min="2027-01-01" max="2027-12-31" required aria-label="Holiday date"><input id="hName" placeholder="Holiday name" aria-label="Holiday name"><button style="background:var(--pu);color:#fff;border-color:var(--pu)">Add holiday</button></form>
 <div class="scroll"><table id="hTable"></table></div></section>
-<section class="panel"><div class="ph"><h2>Change PINs</h2></div><p style="color:var(--mut);font-size:14px;margin-top:0">Leave a box empty to keep that PIN. After changing the team PIN, share the new one with the team.</p>
-<form id="pinChange" style="display:flex;gap:8px;flex-wrap:wrap"><input id="pcTeam" type="password" inputmode="numeric" placeholder="New team PIN" aria-label="New team PIN"><input id="pcAdmin" type="password" inputmode="numeric" placeholder="New admin PIN" aria-label="New admin PIN"><button style="background:var(--pu);color:#fff;border-color:var(--pu)">Save</button></form></section>
+<section class="panel"><div class="ph"><h2>Change PINs</h2></div><p style="color:var(--mut);font-size:14px;margin-top:0">Leave a box empty to keep that PIN. After changing the team PIN, share the new one with the team. The HR PIN gives view and export only, with no changes.</p>
+<form id="pinChange" style="display:flex;gap:8px;flex-wrap:wrap"><input id="pcTeam" type="password" inputmode="numeric" placeholder="New team PIN" aria-label="New team PIN"><input id="pcAdmin" type="password" inputmode="numeric" placeholder="New admin PIN" aria-label="New admin PIN"><input id="pcHr" type="password" inputmode="numeric" placeholder="New HR PIN (view only)" aria-label="New HR PIN"><button style="background:var(--pu);color:#fff;border-color:var(--pu)">Save</button></form></section>
 </main>
 
 <script>
@@ -435,19 +435,19 @@ document.querySelectorAll('.exp').forEach(x=>x.hidden=false);
 show(location.hash.slice(1)||'plan');renderAll();
 const gate=v=>{$('gate').classList.toggle('show',!!v);['gPin','gSetup','gWho'].forEach(id=>$(id).hidden=id!==v)};
 const logout=msg=>{PIN='';try{localStorage.removeItem('vts27_pin')}catch(e){}clearInterval(window._poll);gate('gPin');$('pinErr').textContent=msg||''};
-const showWho=()=>{$('whoami').innerHTML=ME?`${esc(ME)} <button id="chgMe">change</button>`:'';const b=$('chgMe');if(b)b.onclick=()=>{$('whoSel').value=ME;gate('gWho')}};
-$('whoSel').innerHTML='<option value="">Select your name</option>'+DIVS.map(dv=>`<optgroup label="${dv}">`+TEAM.filter(p=>p.div===dv).map(p=>`<option>${esc(p.name)}</option>`).join('')+'</optgroup>').join('')+'<option>HR</option>';
+const showWho=()=>{$('whoami').innerHTML=ME?`${esc(ME)}${ROLE==='hr'?' (view only)':''} <button id="chgMe">change</button>`:'';const b=$('chgMe');if(b)b.onclick=()=>{$('whoSel').value=ME;gate('gWho')}};
+$('whoSel').innerHTML='<option value="">Select your name</option>'+DIVS.map(dv=>`<optgroup label="${dv}">`+TEAM.filter(p=>p.div===dv).map(p=>`<option>${esc(p.name)}</option>`).join('')+'</optgroup>').join('')+'<optgroup label="HR (view only)"><option>Sreelatha Rajeev</option><option>Ahamad Rizy</option></optgroup>';
 $('whoBtn').onclick=()=>{const v=$('whoSel').value;if(!v)return;ME=v;try{localStorage.setItem('vts27_me',ME)}catch(e){}showWho();gate('')};
 const loadData=async(first)=>{try{const r=await call({action:'load'});if(!r.ok){if(r.err==='pin'){logout('Please enter the PIN.');return}throw r}
-  ROLE=r.role;isAdmin=ROLE==='admin';canWrite=true;$('tSet').hidden=!isAdmin;
+  ROLE=r.role;isAdmin=ROLE==='admin';canWrite=ROLE!=='hr';$('tSet').hidden=!isAdmin;
   if(!$('dRows').contains(document.activeElement)){DOCS=r.days||{};CFG={open:(r.cfg&&r.cfg.open)||{},hol:(r.cfg&&r.cfg.hol)||null};renderAll()}
   ready=true;note('Live',true);banner('')}catch(e){note('Offline',false);if(first)banner('Can’t reach the schedule data right now. Please check your internet.')}};
 const start=async()=>{gate('');await loadData(true);if(!ME)gate('gWho');showWho();clearInterval(window._poll);window._poll=setInterval(()=>{if(!document.hidden)loadData(false)},20000)};
 $('pinForm').addEventListener('submit',async e=>{e.preventDefault();$('pinErr').textContent='Checking…';PIN=$('pinIn').value.trim();try{const r=await call({action:'login'});if(r.ok){try{localStorage.setItem('vts27_pin',PIN)}catch(x){}$('pinIn').value='';$('pinErr').textContent='';start()}else{$('pinErr').textContent='Wrong PIN, please try again.'}}catch(x){$('pinErr').textContent='No connection. Please try again.'}});
 $('setupForm').addEventListener('submit',async e=>{e.preventDefault();const t=$('stTeam').value.trim(),a=$('stAdmin').value.trim();if(t.length<4||a.length<4||t===a){$('setupErr').textContent='Use at least 4 digits, and make the two PINs different.';return}
  try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'setup',team:t,admin:a})}).then(x=>x.json());if(r.ok){PIN=a;try{localStorage.setItem('vts27_pin',PIN)}catch(x){}start()}else $('setupErr').textContent='Setup was already done. Please use the PIN.'}catch(x){$('setupErr').textContent='No connection. Please try again.'}});
-$('pinChange').addEventListener('submit',async e=>{e.preventDefault();const t=$('pcTeam').value.trim(),a=$('pcAdmin').value.trim();if(!t&&!a)return;if((t&&t.length<4)||(a&&a.length<4)){toast('PINs need at least 4 digits');return}
- try{const r=await call({action:'changePins',team:t||undefined,admin:a||undefined});if(r.ok){if(a){PIN=a;try{localStorage.setItem('vts27_pin',PIN)}catch(x){}}$('pcTeam').value='';$('pcAdmin').value='';toast('PINs saved')}else toast('Could not change PINs')}catch(x){toast('No connection')}});
+$('pinChange').addEventListener('submit',async e=>{e.preventDefault();const t=$('pcTeam').value.trim(),a=$('pcAdmin').value.trim(),hr=$('pcHr').value.trim();if(!t&&!a&&!hr)return;if((t&&t.length<4)||(a&&a.length<4)||(hr&&hr.length<4)){toast('PINs need at least 4 digits');return}
+ try{const r=await call({action:'changePins',team:t||undefined,admin:a||undefined,hr:hr||undefined});if(r.ok){if(a){PIN=a;try{localStorage.setItem('vts27_pin',PIN)}catch(x){}}$('pcTeam').value='';$('pcAdmin').value='';$('pcHr').value='';toast('PINs saved')}else toast(r.err==='same'?'Each PIN must be different':'Could not change PINs')}catch(x){toast('No connection')}});
 (async()=>{if(PIN){start();return}try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'status'})}).then(x=>x.json());gate(r.setup?'gSetup':'gPin')}catch(e){gate('gPin');$('pinErr').textContent='No connection right now.'}})();
 }
 </script>
