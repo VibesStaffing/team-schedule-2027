@@ -436,7 +436,7 @@ show(location.hash.slice(1)||'plan');renderAll();
 const gate=v=>{$('gate').classList.toggle('show',!!v);['gPin','gSetup','gWho'].forEach(id=>$(id).hidden=id!==v)};
 const logout=msg=>{PIN='';try{localStorage.removeItem('vts27_pin')}catch(e){}clearInterval(window._poll);gate('gPin');$('pinErr').textContent=msg||''};
 const showWho=()=>{$('whoami').innerHTML=ME?`${esc(ME)}${ROLE==='hr'?' (view only)':''} <button id="chgMe">change</button>`:'';const b=$('chgMe');if(b)b.onclick=()=>{$('whoSel').value=ME;gate('gWho')}};
-$('whoSel').innerHTML='<option value="">Select your name</option>'+DIVS.map(dv=>`<optgroup label="${dv}">`+TEAM.filter(p=>p.div===dv).map(p=>`<option>${esc(p.name)}</option>`).join('')+'</optgroup>').join('')+'<optgroup label="HR (view only)"><option>Sreelatha Rajeev</option><option>Ahamad Rizy</option></optgroup>';
+$('whoSel').innerHTML='<option value="">Select your name</option>'+DIVS.map(dv=>`<optgroup label="${dv}">`+TEAM.filter(p=>p.div===dv).map(p=>`<option>${esc(p.name)}</option>`).join('')+'</optgroup>').join('')+'<optgroup label="HR (view only)"><option>Sreelatha Rajeev</option><option>Ahamad Rizy</option><option>Oussama Takieddine</option></optgroup>';
 $('whoBtn').onclick=()=>{const v=$('whoSel').value;if(!v)return;ME=v;try{localStorage.setItem('vts27_me',ME)}catch(e){}showWho();gate('')};
 const loadData=async(first)=>{try{const r=await call({action:'load'});if(!r.ok){if(r.err==='pin'){logout('Please enter the PIN.');return}throw r}
   ROLE=r.role;isAdmin=ROLE==='admin';canWrite=ROLE!=='hr';$('tSet').hidden=!isAdmin;
