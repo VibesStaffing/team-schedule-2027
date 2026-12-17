@@ -25,7 +25,7 @@ header{background:#0b0b0b;color:#fff}
 .dot{width:8px;height:8px;border-radius:50%;background:#777;display:inline-block}.dot.on{background:var(--li)}
 .tabs{display:flex;gap:4px;padding:14px 16px 0;overflow-x:auto}
 .tabs button{background:transparent;color:#cfd5d8;border:0;border-radius:10px 10px 0 0;padding:0 16px;min-height:44px;white-space:nowrap}
-.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)} @media(max-width:700px){.tabs{flex-wrap:wrap;overflow-x:visible;row-gap:6px;padding-bottom:6px}.tabs button{flex:0 0 auto;border-radius:10px;padding:0 14px}}
 .banner{display:none;margin:12px 0 0;padding:10px 14px;border-radius:10px;background:var(--sl);color:#fff;font-size:14px}
 .banner.show{display:block}
 </style>
