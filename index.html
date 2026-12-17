@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vibes Team Schedule 2027</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f6f4,#0b0b0b);--card:light-dark(#fff,#161819);--ink:light-dark(#0b0b0b,#f2f2f2);--mut:light-dark(#5d6468,#9aa3a8);--line:light-dark(#e3e3df,#283338);--pu:#ce00ff;--li:#baff00;--sl:#283338;
+--sW:light-dark(#f3ffd9,#1d2a0a);--sO:light-dark(#ececea,#26292b);--sA:light-dark(#f1d4ff,#3a1247);--sS:light-dark(#ffe0d4,#4a2316);--sP:#baff00;--sH:#283338}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.1;font-weight:800;letter-spacing:-.01em}
+.wrap{max-width:1280px;margin:0 auto;padding:0 16px}.scroll{overflow-x:auto}
+button,select,input{font:inherit;font-size:16px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px}
+button{cursor:pointer;font-weight:600}
+:focus-visible{outline:3px solid var(--pu);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:#0b0b0b;color:#fff}
+.hd{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;padding:18px 16px 0}
+.brand{display:flex;align-items:center;gap:12px}
+.mark{width:42px;height:42px;border-radius:12px;background:var(--pu);display:grid;place-items:center;font-weight:800;font-size:22px;color:#fff}
+.brand h1{font-size:26px}.brand p{margin:0;color:#b9c0c4;font-size:13px}
+.who{font-size:13px;color:#b9c0c4;display:flex;gap:8px;align-items:center}
+.dot{width:8px;height:8px;border-radius:50%;background:#777;display:inline-block}.dot.on{background:var(--li)}
+.tabs{display:flex;gap:4px;padding:14px 16px 0;overflow-x:auto}
+.tabs button{background:transparent;color:#cfd5d8;border:0;border-radius:10px 10px 0 0;padding:0 16px;min-height:44px;white-space:nowrap}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.banner{display:none;margin:12px 0 0;padding:10px 14px;border-radius:10px;background:var(--sl);color:#fff;font-size:14px}
+.banner.show{display:block}
+</style>
+<header><div class="wrap" style="padding:0">
+<div class="hd"><div class="brand"><div class="mark">V</div><div><h1>Team Schedule 2027</h1><p>Vibes Project Delivery · Samir@vibes.ae</p></div></div>
+<div class="who"><span class="whoami" id="whoami"></span><span class="dot" id="live"></span><span id="status">Connecting…</span></div></div>
+<nav class="tabs" role="tablist" id="tabs"><button role="tab" data-v="plan" aria-selected="true">Original schedule</button><button role="tab" data-v="summary" aria-selected="false">Summary</button><button role="tab" data-v="person" aria-selected="false">Personal calendars</button><button role="tab" data-v="team" aria-selected="false">Team month view</button><button role="tab" data-v="sat" aria-selected="false">Saturdays</button><button role="tab" data-v="settings" aria-selected="false" id="tSet" hidden>Settings</button></nav>
+</div></header>
+<div class="wrap"><div class="banner" id="banner"></div></div>
+<style>
+.gate{position:fixed;inset:0;background:#0b0b0b;display:none;place-items:center;z-index:20;padding:16px}.gate.show{display:grid}
+.gbox{background:var(--card);color:var(--ink);border-radius:20px;padding:28px;width:min(420px,100%)}
+.gbox .mark{margin-bottom:14px}.gbox h2{font-size:24px;margin-bottom:6px}.gbox p{color:var(--mut);margin:0 0 16px;font-size:14px}
+.gbox input,.gbox select{width:100%;margin-bottom:10px;font-size:18px;min-height:48px}.gbox button{width:100%;min-height:48px;background:var(--pu);border-color:var(--pu);color:#fff;font-size:16px}
+.gerr{color:var(--pu);font-size:14px;min-height:20px}
+.whoami{font-size:13px;color:#b9c0c4}.whoami button{background:transparent;border:0;color:var(--li);min-height:0;padding:0 4px;font-size:13px;text-decoration:underline}
+</style>
+<div class="gate" id="gate"><div class="gbox">
+<div class="mark">V</div>
+<div id="gPin"><h2>Team Schedule 2027</h2><p>Enter the team PIN to open the schedule.</p><form id="pinForm"><input id="pinIn" type="password" inputmode="numeric" autocomplete="current-password" placeholder="PIN" aria-label="PIN" required><button>Open</button></form><div class="gerr" id="pinErr"></div></div>
+<div id="gSetup" hidden><h2>First-time setup</h2><p>Create the PINs. The team PIN is for everyone. The admin PIN is only for you (Settings, holidays, B/F balances). At least 4 digits each.</p><form id="setupForm"><input id="stTeam" type="password" inputmode="numeric" placeholder="New team PIN" aria-label="New team PIN" required><input id="stAdmin" type="password" inputmode="numeric" placeholder="New admin PIN" aria-label="New admin PIN" required><button>Save PINs</button></form><div class="gerr" id="setupErr"></div></div>
+<div id="gWho" hidden><h2>Who are you?</h2><p>Pick your name once. Every change you make is saved with your name in the change log.</p><select id="whoSel" aria-label="Your name"></select><button id="whoBtn">Continue</button></div>
+</div></div>
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin:20px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.kpi b{display:block;font-size:34px;font-weight:800;line-height:1.1}.kpi span{color:var(--mut);font-size:13px}
+.kpi.hi{background:#0b0b0b;color:#fff;border-color:#0b0b0b}.kpi.hi b{color:var(--li)}.kpi.hi span{color:#b9c0c4}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:20px}
+.ph{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.ph h2{font-size:20px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{font-size:12px;color:var(--mut);font-weight:600;text-align:left;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px;border-bottom:1px solid var(--line)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.bal{font-weight:800;font-size:16px}
+.pos{color:light-dark(#4b7a00,var(--li))}.neg{color:var(--pu)}
+.lnk{background:none;border:0;padding:0;min-height:0;color:var(--ink);text-decoration:underline;text-decoration-color:var(--pu);text-underline-offset:3px}
+.tag{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--sO);color:var(--ink)}
+.bf{width:70px;min-height:32px;text-align:right}
+.today{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;gap:6px;align-items:center;padding:6px 10px;border-radius:999px;font-size:13px;font-weight:600}
+.ck{background:none;border:0;min-height:0;padding:2px 6px;font:inherit;color:inherit;font-weight:inherit;text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer;border-radius:6px}.ck:hover{background:var(--sO)}
+button.kpi{text-align:left;font:inherit;color:inherit;cursor:pointer;min-height:0}button.kpi:hover{border-color:var(--pu)}button.kpi.hi{color:#fff}
+.pstats .sb{min-height:0;font:inherit;cursor:pointer;display:block}.pstats .sb:hover{border-color:var(--pu)}
+.exp{display:inline-flex;gap:6px}.xb{background:#0b0b0b;color:#fff;border-color:#0b0b0b}.xb:hover{background:var(--pu);border-color:var(--pu)}
+dialog{border:0;border-radius:18px;padding:0;width:min(720px,94vw);max-height:84vh;background:var(--card);color:var(--ink)}dialog::backdrop{background:rgba(0,0,0,.55)}
+.dh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 18px;background:#0b0b0b;color:#fff}.dh h2{font-size:20px}.dh button{background:transparent;color:#fff;border-color:#444}
+.dbar{display:flex;flex-wrap:wrap;gap:8px;padding:12px 18px 0}.dbar .xb{min-height:36px;font-size:14px}
+.db{padding:6px 18px 18px;overflow:auto;max-height:calc(84vh - 130px)}.db tr.go{cursor:pointer}.db tr.go:hover td{background:var(--sO)}
+.flash td{animation:fl 2s}@keyframes fl{0%,40%{background:var(--li)}100%{background:transparent}}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#0b0b0b;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;display:none;z-index:9}.toast.show{display:block}
+</style>
+<dialog id="dlg"><div class="dh"><h2 id="dT"></h2><button id="dX">Close</button></div><div class="dbar"><span class="exp" hidden><button class="xb" data-x="dlg-xlsx">Excel (this list)</button><button class="xb" data-x="dlg-pdf">PDF (this list)</button></span><span class="exp" hidden><button class="xb" data-x="dall-xlsx">Export all · Excel</button><button class="xb" data-x="dall-pdf">Export all · PDF</button></span></div><div class="db" id="dB"></div></dialog><div class="toast" id="toast"></div>
+<main class="wrap" id="v-summary" hidden>
+<div class="kpis" id="kpis"></div>
+<section class="panel"><div class="ph"><h2>Who is off today</h2><span class="tag" id="todayLbl"></span></div><div class="today" id="today"></div></section>
+<section class="panel"><div class="ph"><h2>Pending days and leave by person</h2><div style="display:flex;gap:6px;flex-wrap:wrap"><select id="sDiv" aria-label="Filter by division"></select><span class="exp" hidden><button class="xb" data-x="sum-xlsx">Excel</button><button class="xb" data-x="sum-pdf">PDF</button></span></div></div>
+<div class="scroll"><table id="sum"></table></div>
+<p style="color:var(--mut);font-size:12px;margin:10px 0 0">Balance = brought forward from 2026 + all +1 days − all −1 days. Leave, sick and onsite days (with or without pending) are counted from each person's calendar.</p></section>
+</main>
+
+<style>
+.pl{display:grid;grid-template-columns:240px minmax(0,1fr);gap:20px;margin:20px 0}
+@media(max-width:860px){.pl{grid-template-columns:minmax(0,1fr)}}
+.people{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;align-self:start}
+@media(max-width:860px){.people{display:none}}
+.people h3{font-size:11px;color:var(--mut);font-weight:600;margin:10px 8px 4px}
+.people button{display:flex;justify-content:space-between;width:100%;border:0;background:transparent;text-align:left;min-height:36px;padding:0 8px;font-weight:500}
+.people button[aria-current=true]{background:#0b0b0b;color:#fff}
+.people button small{color:var(--mut)}.people button[aria-current=true] small{color:var(--li)}
+.pselm{display:none}@media(max-width:860px){.pselm{display:block;width:100%;margin-bottom:12px}}
+.phead{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;margin-bottom:14px}
+.phead h2{font-size:30px}.phead p{margin:2px 0 0;color:var(--mut)}
+.pstats{display:flex;gap:10px;flex-wrap:wrap}
+.pstats div,.pstats .sb{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px;text-align:center}
+.pstats b{display:block;font-size:22px}.pstats span{font-size:12px;color:var(--mut)}
+.pstats .main{background:var(--pu);border-color:var(--pu);color:#fff}.pstats .main span{color:#f5d9ff}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;margin:4px 0 14px}
+.legend span{display:inline-flex;gap:6px;align-items:center}.legend i{width:14px;height:14px;border-radius:4px;display:inline-block;border:1px solid var(--line)}
+.months{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.mon{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;cursor:pointer;text-align:left;min-height:0;font-weight:400}
+.mon[aria-pressed=true]{border:2px solid var(--pu)}
+.mon h3{font-size:14px;margin-bottom:6px;display:flex;justify-content:space-between}
+.mon h3 small{font-weight:600;font-size:11px}
+.mg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.mg i{font-style:normal;font-size:10px;text-align:center;height:22px;line-height:22px;border-radius:4px;position:relative}
+.mg i.h{color:var(--mut);height:16px;line-height:16px}
+.mg i.pl1::after,.mg i.mi1::after{content:'';position:absolute;top:2px;right:2px;width:5px;height:5px;border-radius:50%}
+.mg i.pl1::after{background:var(--pu)}.mg i.mi1::after{background:#0b0b0b;box-shadow:0 0 0 1px #fff}
+.W{background:var(--sW)}.N{background:light-dark(#dff3ff,#0d2633)}.E,.F{background:var(--pu);color:#fff}.O{background:var(--sO);color:var(--mut)}.A{background:var(--sA)}.S{background:var(--sS)}.P{background:var(--sP);color:#0b0b0b}.H{background:var(--sH);color:#fff}
+.tdy{outline:2px solid var(--pu)}
+</style>
+<main class="wrap" id="v-person" hidden>
+<div class="pl"><aside class="people" id="people"></aside>
+<div><select class="pselm" id="pselm" aria-label="Team member"></select>
+<div class="phead"><div><h2 id="pName"></h2><p id="pInfo"></p><div style="margin-top:8px"><span class="exp" hidden><button class="xb" data-x="per-xlsx">Full year Excel</button><button class="xb" data-x="per-pdf">Full year PDF</button></span></div></div><div class="pstats" id="pStats"></div></div>
+<div class="legend" id="legend"></div>
+<div class="months" id="months"></div>
+<section class="panel" style="margin-top:16px" id="dayPanel"><div class="ph"><h2 id="mTitle"></h2><div style="display:flex;gap:6px;flex-wrap:wrap"><span class="exp" hidden><button class="xb" data-x="mon-xlsx">Month Excel</button><button class="xb" data-x="mon-pdf">Month PDF</button></span><button id="mPrev" aria-label="Previous month">‹</button><button id="mNext" aria-label="Next month">›</button></div></div>
+<div class="scroll"><table class="days"><thead><tr><th>Date</th><th>Day</th><th>Original</th><th>Status</th><th>Pending</th><th style="width:45%">Note</th></tr></thead><tbody id="dRows"></tbody></table></div>
+<p style="color:var(--mut);font-size:12px;margin:10px 0 0">"Original" is the planned rotation and never changes. A purple mark means the status was changed from the original. Changes save on their own. Pending is set automatically from the status and cannot be typed: "(pending)" statuses give +1 and are only offered on an OFF day or holiday, "Pending OFF" gives −1 and is only offered on a working day. Add a short note for each change.</p></section>
+</div></div>
+</main>
+<style>
+.days td{padding:4px 8px}.days td:first-child{white-space:nowrap}.days select,.days input{min-height:36px;font-size:14px;width:100%}
+.days select.st{min-width:130px}.days select.st{min-width:230px}.pvl{display:inline-block;min-width:44px;text-align:center;padding:6px 0;border-radius:8px;background:var(--sO);font-weight:800}
+.days tr.we td:first-child,.days tr.we td:nth-child(2){color:var(--pu);font-weight:600}
+.days tr.isT{background:light-dark(#fbf0ff,#22102a)}
+.orig{display:inline-block;padding:4px 10px;border-radius:8px;font-size:13px;white-space:nowrap}
+.days tr.chg td:nth-child(3){box-shadow:inset 3px 0 0 var(--pu)}
+.days tr.chg select.st{border:2px solid var(--pu)}
+.saved{color:var(--mut);font-size:11px}
+</style>
+
+<style>
+.tg td,.tg th{border:1px solid var(--line);text-align:center;padding:0;font-size:11px}
+.tg th{padding:4px 2px}.tg td.n{text-align:left;padding:4px 8px;white-space:nowrap;font-weight:600;font-size:13px;background:var(--card)}
+.tg td.c{width:30px;height:30px;font-weight:600}
+.tg th.sat{color:var(--pu)}
+.tg td.chg{box-shadow:inset 0 -3px 0 var(--pu)}
+.tg tr.sep td{background:#0b0b0b;color:var(--li);text-align:left;padding:6px 8px;font-size:12px;font-weight:800;letter-spacing:.02em}
+#satPick{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:4px 16px}.spk{margin-bottom:8px}.spk h4{margin:0 0 6px;font-size:12px;color:var(--mut)}.spk div{display:flex;flex-wrap:wrap;gap:6px}
+.spk button{min-height:36px;padding:0 12px;font-size:14px;font-weight:500}.spk button[aria-pressed=true]{background:var(--pu);border-color:var(--pu);color:#fff}
+.satblk{margin-bottom:20px}.satblk>.ph h2{font-size:22px}
+.sat2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:12px}
+.sat2>div{border:1px solid var(--line);border-radius:12px;padding:12px}.sat2 h3{font-size:15px;margin-bottom:8px}
+.sat2 h3.dvh{background:#0b0b0b;color:var(--li);margin:-12px -12px 10px;padding:8px 12px;border-radius:12px 12px 0 0;font-size:14px}
+.wo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.wo h4{margin:0 0 4px;font-size:12px;color:light-dark(#4b7a00,var(--li))}.wo h4.off{color:var(--pu)}
+.sat2 ul{margin:0;padding:0;list-style:none}.sat2 li{padding:4px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;font-size:14px}.sat2 li small{color:var(--mut)}
+</style>
+<main class="wrap" id="v-team" hidden>
+<section class="panel" style="margin-top:20px"><div class="ph"><h2>Team month view</h2><div style="display:flex;gap:6px;flex-wrap:wrap"><select id="tMon" aria-label="Month"></select><select id="tDiv" aria-label="Division"></select><span class="exp" hidden><button class="xb" data-x="team-xlsx">Excel</button><button class="xb" data-x="team-pdf">PDF</button></span></div></div>
+<div class="legend" id="legend2"></div>
+<div class="scroll"><table class="tg" id="tg"></table></div></section>
+</main>
+
+<main class="wrap" id="v-sat" hidden>
+<section class="panel" style="margin-top:20px"><div class="ph"><h2>Saturdays</h2><div style="display:flex;gap:6px"><button id="satNext">Next 4 Saturdays</button><button id="satClr">Clear</button><span class="exp" hidden><button class="xb" data-x="sat-xlsx">Excel</button><button class="xb" data-x="sat-pdf">PDF</button></span></div></div>
+<p style="color:var(--mut);font-size:14px;margin-top:0">Select one or more Saturdays. Each one shows below with who is working and who is OFF in each division, from the original plan. If someone changed that day in their own calendar, it shows as "Now: …" next to their name.</p>
+<div id="satPick"></div></section>
+<div id="satOut"></div>
+</main>
+<main class="wrap" id="v-plan">
+<section class="panel" style="margin-top:20px"><div class="ph"><h2>Original schedule</h2><div style="display:flex;gap:6px;flex-wrap:wrap"><select id="pMon" aria-label="Month"></select><select id="pDiv" aria-label="Division"></select></div></div>
+<div class="legend" id="legend3"></div>
+<div class="scroll"><table class="tg" id="pg"></table></div></section>
+</main>
+
+<main class="wrap" id="v-settings" hidden>
+<section class="panel" style="margin-top:20px"><div class="ph"><h2>Public holidays 2027</h2></div>
+<p style="color:var(--mut);font-size:14px;margin-top:0">Add the dates once they are announced. They show as Public Holiday on everyone's calendar unless a person changes their own day.</p>
+<form id="hForm" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><input type="date" id="hDate" min="2027-01-01" max="2027-12-31" required aria-label="Holiday date"><input id="hName" placeholder="Holiday name" aria-label="Holiday name"><button style="background:var(--pu);color:#fff;border-color:var(--pu)">Add holiday</button></form>
+<div class="scroll"><table id="hTable"></table></div></section>
+<section class="panel"><div class="ph"><h2>Change PINs</h2></div><p style="color:var(--mut);font-size:14px;margin-top:0">Leave a box empty to keep that PIN. After changing the team PIN, share the new one with the team.</p>
+<form id="pinChange" style="display:flex;gap:8px;flex-wrap:wrap"><input id="pcTeam" type="password" inputmode="numeric" placeholder="New team PIN" aria-label="New team PIN"><input id="pcAdmin" type="password" inputmode="numeric" placeholder="New admin PIN" aria-label="New admin PIN"><button style="background:var(--pu);color:#fff;border-color:var(--pu)">Save</button></form></section>
+</main>
+
+<script>
+{
+const TEAM=[['sarah','Sarah Saleem','HO','S'],['joanna','Joanna Tirones','HO','A'],['elena','Elena Nechushkina','HO','B'],['kate','Katrina Ramos','FOH AUH','B'],['abeer','Abeer Alam','FOH AUH','A'],['faisal','Faisal Khurshid Ali','FOH AUH','A'],['hassan','Hassan Khawar','FOH AUH','B'],['sami','Sami Abdelaal','FOH AUH','B'],['maryam','Maryam Qasim','FOH AUH','A'],['ahmad','Ahmad Saaydoun','Hospitality','A'],['fabian','Fabian Cotter','Hospitality','B'],['ali','Ali Zaghir','Hospitality','S'],['alaa','Alaa Abdulkhalik','FOH DXB','A'],['julie','Julie Ann Turalde','FOH DXB','B'],['zaid','Zaid Almatloob','FOH DXB','B'],['samir','Samir Haidar','Director','B'],['usman','Usman','Finance','A'],['sayed','Sayed','Finance','B'],['fady','Fady Ghaly','TA','A']].map(([id,name,div,g])=>({id,name,div,g}));
+const DIVS=['Director','HO','FOH AUH','FOH DXB','Hospitality','TA','Finance'];
+TEAM.sort((a,b)=>DIVS.indexOf(a.div)-DIVS.indexOf(b.div));
+const ST={W:'Working office (no pending)',N:'Working onsite (no pending)',E:'Working office (pending)',F:'Working onsite (pending)',O:'OFF',H:'Public holiday',A:'Annual leave',S:'Sick',P:'Pending OFF'};
+const SH={W:'',N:'ON',E:'+1',F:'+1',O:'',A:'AL',S:'SL',P:'−1',H:'PH'};
+const PV={E:1,F:1,P:-1};
+const isWork=s=>'WNEF'.includes(s);
+const allowed=o=>o==='W'?['W','N','A','S','P']:[o,'E','F','A','S'];
+const MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const DEF_HOL={'2027-01-01':"New Year's Day",'2027-12-02':'National Day','2027-12-03':'National Day'};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const p2=n=>String(n).padStart(2,'0');
+const iso=(m,d)=>`2027-${p2(m+1)}-${p2(d)}`;
+const dim=m=>new Date(2027,m+1,0).getDate();
+const SAT0=new Date(2027,0,2);
+const now=new Date();const TODAY=now.getFullYear()===2027?{m:now.getMonth(),d:now.getDate()}:null;
+let DOCS={},CFG={open:{},hol:null},db=null,user=null,uid=null,canWrite=false,isAdmin=false,ready=false;
+let cur={p:TEAM[0].id,m:TODAY?TODAY.m:0};
+const hol=()=>CFG.hol||DEF_HOL;
+const defStatus=(p,m,d)=>{const dt=new Date(2027,m,d),w=dt.getDay();if(hol()[iso(m,d)])return'H';if(w===0)return'O';if(w===6){if(p.g==='S')return'W';const wk=Math.round((dt-SAT0)/864e5/7);return((wk%2===0)===(p.g==='A'))?'O':'W'}return'W'};
+const entry=(pid,m,d)=>{const doc=DOCS[`${pid}-${p2(m+1)}`];return(doc&&doc.d&&doc.d[p2(d)])||{}};
+const day=(p,m,d)=>{const e=entry(p.id,m,d);const s=ST[e.s]?e.s:defStatus(p,m,d);return{s,v:PV[s]||0,n:e.n||''}};
+const stats=p=>{let e=0,t=0,al=0,sk=0,po=0,on=0;for(let m=0;m<12;m++)for(let d=1;d<=dim(m);d++){const x=day(p,m,d);if(x.v>0)e+=x.v;if(x.v<0)t-=x.v;if(x.s==='A')al++;if(x.s==='S')sk++;if(x.s==='P')po++;if(x.s==='N'||x.s==='F')on++}const bf=+(CFG.open[p.id]||0);return{e,t,al,sk,po,on,bf,bal:bf+e-t}};
+
+/* tabs */
+const views=['plan','summary','person','team','sat','settings'];
+const show=v=>{if(!views.includes(v))v='plan';views.forEach(x=>$('v-'+x).hidden=x!==v);document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));if(location.hash!=='#'+v)history.replaceState(null,'','#'+v)};
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)});
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+
+/* legend */
+const legendHtml=Object.entries(ST).map(([k,v])=>`<span><i class="${k}"></i>${v}</span>`).join('')+'<span><i style="background:var(--pu);border-radius:50%;width:8px;height:8px"></i>+1 pending</span><span><i style="background:#0b0b0b;border-radius:50%;width:8px;height:8px"></i>−1 pending</span>';
+$('legend').innerHTML=legendHtml;$('legend2').innerHTML=legendHtml;$('legend3').innerHTML=legendHtml;
+
+/* summary */
+const divOpts='<option value="">All divisions</option>'+DIVS.map(d=>`<option>${d}</option>`).join('');
+$('sDiv').innerHTML=divOpts;$('tDiv').innerHTML=divOpts;$('pDiv').innerHTML=divOpts;
+const renderSummary=()=>{
+ const all=TEAM.map(p=>({p,s:stats(p)}));
+ const tot=all.reduce((a,x)=>a+x.s.bal,0),al=all.reduce((a,x)=>a+x.s.al,0),sk=all.reduce((a,x)=>a+x.s.sk,0),on=all.reduce((a,x)=>a+x.s.on,0);
+ let offT=[];if(TODAY)offT=TEAM.map(p=>({p,x:day(p,TODAY.m,TODAY.d)})).filter(o=>!isWork(o.x.s));
+ $('kpis').innerHTML=`<button class="kpi hi kb" data-dt="e" data-p="all"><b>${tot}</b><span>Pending days owed to the team · tap for +1 days</span></button><div class="kpi"><b>${TEAM.length}</b><span>Team members</span></div><button class="kpi kb" data-dt="al" data-p="all"><b>${al}</b><span>Annual leave days planned or taken</span></button><button class="kpi kb" data-dt="sk" data-p="all"><b>${sk}</b><span>Sick days</span></button><button class="kpi kb" data-dt="on" data-p="all"><b>${on}</b><span>Onsite days</span></button>`;
+ $('todayLbl').textContent=TODAY?now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}):'Shows from 1 January 2027';
+ $('today').innerHTML=TODAY?(offT.length?offT.map(o=>`<span class="chip ${o.x.s}">${esc(o.p.name)} · ${ST[o.x.s]}</span>`).join(''):'<span style="color:var(--mut)">Everyone is working today.</span>'):'<span style="color:var(--mut)">This panel lights up once 2027 starts.</span>';
+ const f=$('sDiv').value;
+ $('sum').innerHTML='<thead><tr><th>Name</th><th>Division</th><th>Saturday</th><th class="num">B/F 2026</th><th class="num">+ Earned</th><th class="num">− Taken</th><th class="num">Balance</th><th class="num">AL days</th><th class="num">Sick</th><th class="num">Onsite days</th></tr></thead><tbody>'+all.filter(x=>!f||x.p.div===f).map(({p,s})=>`<tr><td><button class="lnk" data-open="${p.id}">${esc(p.name)}</button></td><td>${p.div}</td><td><span class="tag">${p.g==='S'?'Every Sat':'Group '+p.g}</span></td><td class="num">${isAdmin?`<input class="bf" type="number" step="0.5" data-bf="${p.id}" value="${s.bf}" aria-label="Brought forward for ${esc(p.name)}">`:s.bf}</td><td class="num pos">${ck("e",p.id,s.e)}</td><td class="num neg">${ck("t",p.id,s.t)}</td><td class="num bal">${s.bal}</td><td class="num">${ck("al",p.id,s.al)}</td><td class="num">${ck("sk",p.id,s.sk)}</td><td class="num">${ck("on",p.id,s.on)}</td></tr>`).join('')+'</tbody>';
+};
+$('sDiv').addEventListener('change',renderSummary);
+$('sum').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b){cur.p=b.dataset.open;renderPerson();show('person')}});
+$('sum').addEventListener('change',e=>{const i=e.target.closest('[data-bf]');if(!i)return;CFG.open={...CFG.open,[i.dataset.bf]:+i.value||0};saveCfg()});
+
+/* person */
+const P=()=>TEAM.find(p=>p.id===cur.p);
+const renderPeople=()=>{$('people').innerHTML=DIVS.map(dv=>{const ps=TEAM.filter(p=>p.div===dv);return ps.length?`<h3>${dv}</h3>`+ps.map(p=>`<button data-p="${p.id}" aria-current="${p.id===cur.p}">${esc(p.name)}<small>${stats(p).bal}</small></button>`).join(''):''}).join('');
+ $('pselm').innerHTML=TEAM.map(p=>`<option value="${p.id}" ${p.id===cur.p?'selected':''}>${esc(p.name)} · ${p.div}</option>`).join('')};
+$('people').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b){cur.p=b.dataset.p;renderPerson()}});
+$('pselm').addEventListener('change',e=>{cur.p=e.target.value;renderPerson()});
+const renderMonths=()=>{const p=P();$('months').innerHTML=MN.map((mn,m)=>{const first=new Date(2027,m,1).getDay();let cells=DN.map(d=>`<i class="h">${d[0]}</i>`).join('')+'<i></i>'.repeat(first);let pe=0;for(let d=1;d<=dim(m);d++){const x=day(p,m,d);pe+=x.v;cells+=`<i class="${x.s}${x.v>0?' pl1':x.v<0?' mi1':''}${TODAY&&TODAY.m===m&&TODAY.d===d?' tdy':''}" title="${d} ${mn}: ${ST[x.s]}${x.v?` (${x.v>0?'+':''}${x.v})`:''}">${d}</i>`}return`<button class="mon" data-m="${m}" aria-pressed="${m===cur.m}"><h3>${mn}<small class="${pe>0?'pos':pe<0?'neg':''}">${pe?(pe>0?'+':'')+pe:''}</small></h3><div class="mg">${cells}</div></button>`}).join('')};
+$('months').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b){cur.m=+b.dataset.m;renderMonths();renderDays();$('dayPanel').scrollIntoView({block:'start'})}});
+const optS=(s,o)=>{const ks=allowed(o);if(!ks.includes(s))ks.push(s);return ks.map(k=>`<option value="${k}" ${k===s?'selected':''}>${ST[k]}</option>`).join('')};
+const optV=v=>[[0,'0'],[1,'+1'],[-1,'−1']].map(([k,l])=>`<option value="${k}" ${k===v?'selected':''}>${l}</option>`).join('');
+const renderDays=()=>{const p=P(),m=cur.m;$('mTitle').textContent=`${MN[m]} 2027 · ${p.name}`;let h='';const dis=canWrite?'':'disabled';
+ for(let d=1;d<=dim(m);d++){const dt=new Date(2027,m,d),w=dt.getDay(),x=day(p,m,d),hn=hol()[iso(m,d)],o=defStatus(p,m,d);
+  h+=`<tr class="${w===0||w===6?'we':''}${TODAY&&TODAY.m===m&&TODAY.d===d?' isT':''}${x.s!==o?' chg':''}" data-d="${d}"><td>${d} ${MN[m].slice(0,3)}</td><td>${DN[w]}</td><td><span class="orig ${o}">${ST[o]}</span></td><td><select class="st ${x.s}" data-k="s" ${dis} aria-label="Status ${d} ${MN[m]}">${optS(x.s,o)}</select></td><td><span class="pvl ${x.v>0?'pos':x.v<0?'neg':''}">${x.v>0?'+1':x.v<0?'−1':'0'}</span></td><td><input data-k="n" ${dis} value="${esc(x.n)}" placeholder="${hn?esc(hn):''}" aria-label="Note ${d} ${MN[m]}"></td></tr>`}
+ $('dRows').innerHTML=h};
+const renderPerson=()=>{const p=P(),s=stats(p);$('pName').textContent=p.name;$('pInfo').textContent=`${p.div} · Saturday: ${p.g==='S'?'works every Saturday':'Group '+p.g}`;
+ $('pStats').innerHTML=`<div class="main"><b>${s.bal}</b><span>Pending balance</span></div><button class="sb" data-dt="e" data-p="${p.id}"><b class="pos">${s.e?"+"+s.e:0}</b><span>Earned</span></button><button class="sb" data-dt="t" data-p="${p.id}"><b class="neg">${s.t?"−"+s.t:0}</b><span>Taken</span></button><button class="sb" data-dt="al" data-p="${p.id}"><b>${s.al}</b><span>AL days</span></button><button class="sb" data-dt="sk" data-p="${p.id}"><b>${s.sk}</b><span>Sick</span></button><button class="sb" data-dt="on" data-p="${p.id}"><b>${s.on}</b><span>Onsite days</span></button>`;
+ renderPeople();renderMonths();if(!$('dRows').contains(document.activeElement))renderDays()};
+$('mPrev').addEventListener('click',()=>{cur.m=(cur.m+11)%12;renderMonths();renderDays()});
+$('mNext').addEventListener('click',()=>{cur.m=(cur.m+1)%12;renderMonths();renderDays()});
+$('dRows').addEventListener('change',e=>{const el=e.target.closest('[data-k]');if(!el)return;const tr=el.closest('tr'),d=+tr.dataset.d,k=el.dataset.k;let patch={};
+ if(k==='s'){patch.s=el.value;patch.v=PV[el.value]||0;el.className='st '+el.value;tr.classList.toggle('chg',el.value!==defStatus(P(),cur.m,d));const pv=tr.querySelector('.pvl'),v=patch.v;pv.textContent=v>0?'+1':v<0?'−1':'0';pv.className='pvl '+(v>0?'pos':v<0?'neg':'')}if(k==='n')patch.n=el.value.slice(0,300);
+ saveDay(cur.p,cur.m,d,patch)});
+
+/* team month */
+$('tMon').innerHTML=MN.map((m,i)=>`<option value="${i}" ${i===cur.m?'selected':''}>${m} 2027</option>`).join('');
+const renderTeam=()=>{const m=+$('tMon').value,f=$('tDiv').value;let h='<tr><th style="text-align:left;padding:4px 8px">Name</th>';for(let d=1;d<=dim(m);d++){const w=new Date(2027,m,d).getDay();h+=`<th class="${w===6?'sat':''}">${DN[w][0]}<br>${d}</th>`}h+='</tr>';
+ let lastDv='';TEAM.filter(p=>!f||p.div===f).forEach(p=>{if(p.div!==lastDv){lastDv=p.div;h+=`<tr class="sep"><td colspan="${dim(m)+1}">${p.div}</td></tr>`}h+=`<tr><td class="n">${esc(p.name)}</td>`;for(let d=1;d<=dim(m);d++){const x=day(p,m,d);const o=defStatus(p,m,d);h+=`<td class="c ${x.s}${x.s!==o?' chg':''}" title="${esc(p.name)} ${d} ${MN[m]}: ${ST[x.s]}${x.s!==o?' (original: '+ST[o]+')':''}${x.n?' · '+esc(x.n):''}">${SH[x.s]}${x.v>0?'<sup class="pos">+1</sup>':x.v<0?'<sup class="neg">−1</sup>':''}</td>`}h+='</tr>'});$('tg').innerHTML=h};
+$('tMon').addEventListener('change',renderTeam);$('tDiv').addEventListener('change',renderTeam);
+
+/* settings */
+const renderSettings=()=>{const H=hol();$('hTable').innerHTML='<tr><th>Date</th><th>Holiday</th><th></th></tr>'+Object.keys(H).sort().map(k=>`<tr><td>${new Date(k+'T00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}</td><td>${esc(H[k])}</td><td><button data-del="${k}" style="min-height:32px">Remove</button></td></tr>`).join('')};
+$('hForm').addEventListener('submit',e=>{e.preventDefault();const k=$('hDate').value;if(!k)return;CFG.hol={...hol(),[k]:$('hName').value||'Public holiday'};$('hName').value='';saveCfg()});
+$('hTable').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const H={...hol()};delete H[b.dataset.del];CFG.hol=H;saveCfg()});
+
+/* original schedule */
+$('pMon').innerHTML=$('tMon').innerHTML;
+const sats=[];for(let d=new Date(SAT0);d.getFullYear()===2027;d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+7))sats.push([d.getMonth(),d.getDate()]);
+const nextSat=Math.max(0,TODAY?sats.findIndex(([m,d])=>m>TODAY.m||(m===TODAY.m&&d>=TODAY.d)):0);
+let selSat=new Set([nextSat]);
+const renderSatPick=()=>{$('satPick').innerHTML=MN.map((mn,m)=>{const b=sats.map((x,i)=>[x,i]).filter(([x])=>x[0]===m);return`<div class="spk"><h4>${mn}</h4><div>${b.map(([x,i])=>`<button data-si="${i}" aria-pressed="${selSat.has(i)}">Sat ${x[1]}</button>`).join('')}</div></div>`}).join('')};
+$('satPick').addEventListener('click',e=>{const b=e.target.closest('[data-si]');if(!b)return;const i=+b.dataset.si;selSat.has(i)?selSat.delete(i):selSat.add(i);b.setAttribute('aria-pressed',selSat.has(i));renderSats()});
+$('satClr').addEventListener('click',()=>{selSat.clear();renderSatPick();renderSats()});
+$('satNext').addEventListener('click',()=>{selSat=new Set([0,1,2,3].map(k=>nextSat+k).filter(i=>i<sats.length));renderSatPick();renderSats()});
+const renderSats=()=>{const li=r=>`<li><span>${esc(r.p.name)}</span>${r.x.s!==r.o?`<span class="tag ${r.x.s}" title="Changed from the plan">Now: ${ST[r.x.s]}</span>`:''}</li>`;
+ const list=[...selSat].sort((a,b)=>a-b);
+ $('satOut').innerHTML=list.length?list.map(i=>{const[m,d]=sats[i];const rows=TEAM.map(p=>({p,o:defStatus(p,m,d),x:day(p,m,d)}));
+  const boxes=DIVS.map(dv=>{const rs=rows.filter(r=>r.p.div===dv);if(!rs.length)return'';const w=rs.filter(r=>r.o==='W'),o=rs.filter(r=>r.o!=='W');
+   return`<div><h3 class="dvh">${dv}</h3><div class="wo"><div><h4>Working · ${w.length}</h4><ul>${w.map(li).join('')||'<li><small>Nobody</small></li>'}</ul></div><div><h4 class="off">OFF · ${o.length}</h4><ul>${o.map(li).join('')||'<li><small>Nobody</small></li>'}</ul></div></div></div>`}).join('');
+  return`<section class="panel satblk"><div class="ph"><h2>Saturday ${d} ${MN[m]} 2027</h2><span class="tag">Working: ${rows.filter(r=>r.o==='W').length} · OFF: ${rows.filter(r=>r.o!=='W').length}</span></div><div class="sat2">${boxes}</div></section>`}).join(''):'<section class="panel"><p style="margin:0;color:var(--mut)">Select a Saturday above.</p></section>'};
+const renderPlan=()=>{const pm=+$('pMon').value,f=$('pDiv').value;let h='<tr><th style="text-align:left;padding:4px 8px">Name</th>';for(let dd=1;dd<=dim(pm);dd++){const w=new Date(2027,pm,dd).getDay();h+=`<th class="${w===6?'sat':''}">${DN[w][0]}<br>${dd}</th>`}h+='</tr>';let lastDv='';
+ TEAM.filter(p=>!f||p.div===f).forEach(p=>{if(p.div!==lastDv){lastDv=p.div;h+=`<tr class="sep"><td colspan="${dim(pm)+1}">${p.div}</td></tr>`}h+=`<tr><td class="n">${esc(p.name)}</td>`;for(let dd=1;dd<=dim(pm);dd++){const s=defStatus(p,pm,dd);h+=`<td class="c ${s}" title="${esc(p.name)} ${dd} ${MN[pm]}: ${ST[s]} (plan)">${SH[s]}</td>`}h+='</tr>'});$('pg').innerHTML=h};
+['pMon','pDiv'].forEach(id=>$(id).addEventListener('change',renderPlan));renderSatPick();
+const renderAll=()=>{renderSummary();renderPerson();renderTeam();renderPlan();renderSats();renderSettings()};
+
+/* saving */
+const note=(t,on)=>{$('status').textContent=t;$('live').className='dot'+(on?' on':'')};
+const banner=t=>{$('banner').textContent=t;$('banner').classList.toggle('show',!!t)};
+const queues={};
+const enqueue=(key,fn)=>{queues[key]=(queues[key]||Promise.resolve()).then(fn,fn);return queues[key]};
+const API='https://script.google.com/macros/s/AKfycby5x4r97Zw54QQMOmc7356-8BpPQRXuyH1BP8wOZD1zRhg4neP89scOHyerwU3_sbFeEw/exec';
+let PIN='',ROLE='',ME='';try{PIN=localStorage.getItem('vts27_pin')||'';ME=localStorage.getItem('vts27_me')||''}catch(e){}
+const call=async(body)=>{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({pin:PIN,...body})});return r.json()};
+const saveDay=(pid,m,d,patch)=>{if(!canWrite)return;const key=`${pid}-${p2(m+1)}`,dd=p2(d);const p=TEAM.find(x=>x.id===pid);const before=day(p,m,d);
+ const local=DOCS[key]?{...DOCS[key],d:{...(DOCS[key].d||{}),[dd]:{...entry(pid,m,d),...patch,b:ME}}}:{d:{[dd]:{...patch,b:ME}}};DOCS[key]=local;renderSummary();renderPeople();renderMonths();
+ const after=day(p,m,d);note('Saving…',true);
+ enqueue(key,async()=>{try{const r=await call({action:'saveDay',key,dd,patch,by:ME,personName:p.name,dayLabel:`${d} ${MN[m].slice(0,3)} 2027`,from:ST[before.s],to:ST[after.s],pending:after.v>0?'+1':after.v<0?'-1':'0'});if(!r.ok)throw r;note('All changes saved',true)}catch(e){if(e&&e.err==='pin'){logout('Your PIN has changed. Please enter the new PIN.');return}banner('Could not save just now. Please check your internet and try again.');note('Not saved',false)}})};
+const saveCfg=()=>{renderAll();if(!isAdmin)return;enqueue('cfg',async()=>{try{const r=await call({action:'saveCfg',open:CFG.open,hol:hol()});if(!r.ok)throw r;note('Settings saved',true)}catch(e){banner('Settings could not be saved.')}})};
+
+/* ---------- clickable details ---------- */
+const CRIT={e:['+1 days (earned)',x=>x.v>0],t:['−1 days (taken)',x=>x.v<0],al:['Annual leave days',x=>x.s==='A'],sk:['Sick days',x=>x.s==='S'],on:['Onsite days',x=>x.s==='N'||x.s==='F']};
+const ck=(k,pid,n)=>n?`<button class="ck" data-dt="${k}" data-p="${pid}">${n}</button>`:n;
+const listDays=(p,k)=>{const out=[];for(let m=0;m<12;m++)for(let d=1;d<=dim(m);d++){const x=day(p,m,d);if(CRIT[k][1](x))out.push({p,m,d,x,o:defStatus(p,m,d)})}return out};
+const fmtD=(m,d)=>`${d} ${MN[m].slice(0,3)} 2027`;
+let dState={k:'e',pid:'all'};const openDetail=(k,pid)=>{dState={k,pid};const ps=pid==='all'?TEAM:[TEAM.find(p=>p.id===pid)];const rows=ps.flatMap(p=>listDays(p,k));
+ $('dT').textContent=`${CRIT[k][0]} · ${pid==='all'?'Whole team':ps[0].name} · ${rows.length}`;
+ $('dB').innerHTML=rows.length?`<table><thead><tr>${pid==='all'?'<th>Name</th>':''}<th>Date</th><th>Day</th><th>Original</th><th>Status</th><th>Pending</th><th>Note</th></tr></thead><tbody>${rows.map(r=>`<tr class="go" data-gp="${r.p.id}" data-gm="${r.m}" data-gd="${r.d}">${pid==='all'?`<td>${esc(r.p.name)}</td>`:''}<td style="white-space:nowrap">${fmtD(r.m,r.d)}</td><td>${DN[new Date(2027,r.m,r.d).getDay()]}</td><td>${ST[r.o]}</td><td><span class="tag ${r.x.s}">${ST[r.x.s]}</span></td><td class="${r.x.v>0?'pos':r.x.v<0?'neg':''}">${r.x.v>0?'+1':r.x.v<0?'−1':'0'}</td><td>${esc(r.x.n)}</td></tr>`).join('')}</tbody></table><p style="color:var(--mut);font-size:12px">Tap a row to open that day in the calendar.</p>`:'<p style="color:var(--mut)">No days yet.</p>';
+ $('dlg').showModal()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-dt]');if(b&&!b.closest('#dlg')){openDetail(b.dataset.dt,b.dataset.p)}});
+$('dX').addEventListener('click',()=>$('dlg').close());
+$('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
+$('dB').addEventListener('click',e=>{const r=e.target.closest('tr.go');if(!r)return;$('dlg').close();cur.p=r.dataset.gp;cur.m=+r.dataset.gm;renderPerson();renderDays();show('person');
+ const tr=$('dRows').querySelector(`tr[data-d="${r.dataset.gd}"]`);if(tr){tr.scrollIntoView({block:'center'});tr.classList.add('flash');setTimeout(()=>tr.classList.remove('flash'),2100)}});
+
+/* ---------- exports ---------- */
+let dl=null;const toast=t=>{$('toast').textContent=t;$('toast').classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').classList.remove('show'),3500)};
+const libs={};const load=src=>libs[src]||(libs[src]=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=()=>{delete libs[src];no(new Error('load'))};document.head.appendChild(sc)}));
+const XL='https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js',PJ='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',PA='https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js';
+const stamp=()=>{const d=new Date();return`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`};
+const sumRows=()=>TEAM.map(p=>{const s=stats(p);return[p.name,p.div,p.g==='S'?'Every Sat':'Group '+p.g,s.bf,s.e,s.t,s.bal,s.al,s.sk,s.on]});
+const SUMH=['Name','Division','Saturday','B/F 2026','+ Earned','− Taken','Balance','AL days','Sick','Onsite days'];
+const changes=ps=>{const out=[];ps.forEach(p=>{for(let m=0;m<12;m++)for(let d=1;d<=dim(m);d++){const x=day(p,m,d),o=defStatus(p,m,d);if(x.s!==o||x.n)out.push([p.name,p.div,fmtD(m,d),DN[new Date(2027,m,d).getDay()],ST[o],ST[x.s],x.v,x.n])}});return out};
+const CHH=['Name','Division','Date','Day','Original','Status','Pending','Note'];
+const fullYear=p=>{const out=[];for(let m=0;m<12;m++)for(let d=1;d<=dim(m);d++){const x=day(p,m,d);out.push([fmtD(m,d),DN[new Date(2027,m,d).getDay()],ST[defStatus(p,m,d)],ST[x.s],x.v,x.n,hol()[iso(m,d)]||''])}return out};
+const satRows=()=>{const out=[];[...selSat].sort((a,b)=>a-b).forEach(i=>{const[m,d]=sats[i];TEAM.forEach(p=>{const o=defStatus(p,m,d),x=day(p,m,d);out.push([`Sat ${fmtD(m,d)}`,p.div,p.name,isWork(o)?'Working':'OFF',x.s!==o?ST[x.s]:''])})});return out};
+const teamGrid=(m,f)=>{const ps=TEAM.filter(p=>!f||p.div===f);const head=['Name',...Array.from({length:dim(m)},(_,i)=>`${DN[new Date(2027,m,i+1).getDay()].slice(0,2)} ${i+1}`)];const body=[];let last='';ps.forEach(p=>{if(p.div!==last){last=p.div;body.push({div:p.div})}const r=[p.name],c=[''];for(let d=1;d<=dim(m);d++){const x=day(p,m,d);r.push((SH[x.s]||'')+(x.v>0&&!SH[x.s]?'+1':''));c.push(x.s)}body.push({r,c})});return{head,body}};
+const saveFile=async(name,data)=>{const b=data instanceof Blob?data:new Blob([data]);const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Downloaded: '+name)};
+const HEX={W:'F3FFD9',N:'DFF3FF',E:'CE00FF',F:'CE00FF',O:'ECECEA',A:'F1D4FF',S:'FFE0D4',P:'BAFF00',H:'283338'};
+const LBL2K={};Object.entries(ST).forEach(([k,v])=>LBL2K[v]=k);LBL2K['Working']='W';LBL2K['OFF']='O';
+const KEY=[['W','Working office (no pending)','blank','0'],['N','Working onsite (no pending)','ON','0'],['E','Working office (pending)','+1','+1'],['F','Working onsite (pending)','+1','+1'],['O','OFF','blank','0'],['H','Public holiday','PH','0'],['A','Annual leave','AL','0'],['S','Sick','SL','0'],['P','Pending OFF','−1','−1']];
+const fillOf=k=>({fill:{patternType:'solid',fgColor:{rgb:HEX[k]}},font:{name:'Arial',sz:10,color:{rgb:(k==='E'||k==='F'||k==='H')?'FFFFFF':'0B0B0B'},bold:k==='E'||k==='F'||k==='P'},alignment:{vertical:'center'},border:{top:{style:'thin',color:{rgb:'DDDDDD'}},bottom:{style:'thin',color:{rgb:'DDDDDD'}},left:{style:'thin',color:{rgb:'DDDDDD'}},right:{style:'thin',color:{rgb:'DDDDDD'}}}});
+const HDR={fill:{patternType:'solid',fgColor:{rgb:'0B0B0B'}},font:{name:'Arial',sz:10,bold:true,color:{rgb:'FFFFFF'}},alignment:{vertical:'center',wrapText:true}};
+const DIVS_={fill:{patternType:'solid',fgColor:{rgb:'0B0B0B'}},font:{name:'Arial',sz:10,bold:true,color:{rgb:'BAFF00'}}};
+const BASE={font:{name:'Arial',sz:10}};
+const paint=sh=>{if(!sh['!ref'])return;const R=XLSX.utils.decode_range(sh['!ref']);const hr=sh.__hdr??0;
+ for(let r=R.s.r;r<=R.e.r;r++)for(let c=R.s.c;c<=R.e.c;c++){const a=XLSX.utils.encode_cell({r,c});const cell=sh[a];
+  const codes=sh.__codes&&sh.__codes[r];
+  if(codes!==undefined&&codes===null&&c===0&&cell){cell.s=DIVS_;continue}
+  if(codes&&c>0&&codes[c]){if(!cell)sh[a]={t:'s',v:''};sh[a].s={...fillOf(codes[c]),alignment:{horizontal:'center',vertical:'center'}};continue}
+  if(!cell)continue;
+  if(r===hr&&hr>=0){cell.s=HDR;continue}
+  if(sh.__keyRows&&sh.__keyRows[r]){cell.s=c===0?fillOf(sh.__keyRows[r]):BASE;continue}
+  const k=typeof cell.v==='string'?LBL2K[cell.v]:null;cell.s=k?fillOf(k):BASE}};
+const keySheet=()=>{const rows=[['Colour','Status','Code in month grids','Pending'],...KEY.map(k=>['',k[1],k[2],k[3]])];const sh=XLSX.utils.aoa_to_sheet(rows);sh['!cols']=[{wch:10},{wch:30},{wch:20},{wch:10}];sh.__keyRows={};KEY.forEach((k,i)=>sh.__keyRows[i+1]=k[0]);return sh};
+const addKeyRows=(sh,startRow)=>{XLSX.utils.sheet_add_aoa(sh,[['Colour key'],...KEY.map(k=>['',`${k[1]}  (${k[2]})`])],{origin:{r:startRow,c:0}});sh.__keyRows=sh.__keyRows||{};KEY.forEach((k,i)=>sh.__keyRows[startRow+1+i]=k[0])};
+const wbOut=wb=>{if(!wb.SheetNames.includes('Colour key'))XLSX.utils.book_append_sheet(wb,keySheet(),'Colour key');wb.SheetNames.forEach(n=>paint(wb.Sheets[n]));return new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array',cellStyles:true})])};
+const ws=(h,rows,w)=>{const s=XLSX.utils.aoa_to_sheet([h,...rows]);s['!cols']=(w||h.map(()=>14)).map(x=>({wch:x}));s['!autofilter']={ref:XLSX.utils.encode_range({s:{r:0,c:0},e:{r:rows.length,c:h.length-1}})};return s};
+const RGB={W:[243,255,217],N:[223,243,255],E:[206,0,255],F:[206,0,255],O:[236,236,234],A:[241,212,255],S:[255,224,212],P:[186,255,0],H:[40,51,56]};
+const pdfDoc=async(orient)=>{await load(PJ);await load(PA);const{jsPDF}=window.jspdf;const doc=new jsPDF({orientation:orient||'portrait',unit:'mm',format:'a4'});return doc};
+const pdfHead=(doc,title,sub)=>{const W=doc.internal.pageSize.getWidth();doc.setFillColor(11,11,11);doc.rect(0,0,W,22,'F');doc.setFillColor(206,0,255);doc.roundedRect(10,5,12,12,2,2,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text('V',14.2,13);doc.setFontSize(14);doc.text(title,26,11);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(200);doc.text(sub||`Vibes Project Delivery · Samir@vibes.ae · exported ${stamp()}`,26,17);doc.setTextColor(0);return 28};
+const colorCell=c=>{if(c.section!=='body')return;const k=LBL2K[typeof c.cell.raw==='string'?c.cell.raw:''];if(k&&RGB[k]){c.cell.styles.fillColor=RGB[k];if(k==='E'||k==='F'||k==='H')c.cell.styles.textColor=255}};
+const pdfLegend=(doc,y)=>{const W=doc.internal.pageSize.getWidth();let x=10;doc.setFont('helvetica','bold');doc.setFontSize(7.5);doc.text('Colour key:',x,y+3);x+=17;doc.setFont('helvetica','normal');
+ KEY.forEach(k=>{const t=`${k[1]} (${k[2].replace('−','-')})`;const w=doc.getTextWidth(t)+9;if(x+w>W-10){x=27;y+=6}doc.setFillColor(...RGB[k[0]]);doc.setDrawColor(200);doc.rect(x,y,4,4,'FD');doc.setTextColor(0);doc.text(t,x+5.5,y+3.2);x+=w});return y+9};
+const TB={didParseCell:colorCell,theme:'grid',styles:{font:'helvetica',fontSize:8,cellPadding:1.6,lineColor:[220,220,220]},headStyles:{fillColor:[11,11,11],textColor:255,fontStyle:'bold'},alternateRowStyles:{fillColor:[248,248,246]},margin:{left:10,right:10}};
+const gridSheet=g=>{const rows=g.body.map(b=>b.div?[b.div]:b.r);const sh=ws(g.head,rows,[22,...g.head.slice(1).map(()=>6)]);delete sh['!autofilter'];sh.__codes={};g.body.forEach((b,i)=>sh.__codes[i+1]=b.div?null:b.c);addKeyRows(sh,rows.length+2);return sh};
+const EXPORTS={
+ 'sum-xlsx':async()=>{await load(XL);const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws(SUMH,sumRows(),[22,12,11,9,9,9,9,8,7,11]),'Summary');XLSX.utils.book_append_sheet(wb,ws(CHH,changes(TEAM),[22,12,13,6,26,26,8,40]),'Changes & notes');
+  for(let m=0;m<12;m++){XLSX.utils.book_append_sheet(wb,gridSheet(teamGrid(m,'')),MN[m].slice(0,3)+' schedule')}
+  await saveFile(`Vibes_Team_Schedule_2027_Summary_${stamp()}.xlsx`,wbOut(wb))},
+ 'sum-pdf':async()=>{const doc=await pdfDoc();let y=pdfHead(doc,'Team Schedule 2027 · Summary');y=pdfLegend(doc,y);doc.autoTable({...TB,startY:y,head:[SUMH.map(h=>h.replace('−','-'))],body:sumRows(),columnStyles:{6:{fontStyle:'bold'}}});
+  const ch=changes(TEAM);doc.setFontSize(11);doc.setFont('helvetica','bold');let y2=doc.lastAutoTable.finalY+10;if(y2>260){doc.addPage();y2=20}doc.text(`Changes from the original and notes (${ch.length})`,10,y2);doc.autoTable({...TB,startY:y2+3,head:[CHH],body:ch.length?ch.map(r=>[...r.slice(0,6),r[6]>0?'+1':r[6]<0?'-1':'0',r[7]]):[['No changes yet','','','','','','','']],columnStyles:{7:{cellWidth:45}}});
+  await saveFile(`Vibes_Team_Schedule_2027_Summary_${stamp()}.pdf`,doc.output('blob'))},
+ 'per-xlsx':async()=>{await load(XL);const p=P(),s=stats(p);const wb=XLSX.utils.book_new();
+  const info=XLSX.utils.aoa_to_sheet([['Name',p.name],['Division',p.div],['Saturday',p.g==='S'?'Every Sat':'Group '+p.g],['B/F 2026',s.bf],['+ Earned',s.e],['− Taken',s.t],['Pending balance',s.bal],['AL days',s.al],['Sick days',s.sk],['Onsite days',s.on],['Exported',stamp()]]);info['!cols']=[{wch:18},{wch:26}];info.__hdr=-1;XLSX.utils.book_append_sheet(wb,info,'Summary');
+  XLSX.utils.book_append_sheet(wb,ws(['Date','Day','Original','Status','Pending','Note','Holiday'],fullYear(p),[13,6,26,26,8,40,24]),'Full year 2027');
+  await saveFile(`${p.name.replace(/\s+/g,'_')}_Schedule_2027_${stamp()}.xlsx`,wbOut(wb))},
+ 'per-pdf':async()=>{const p=P(),s=stats(p);const doc=await pdfDoc();let y=pdfHead(doc,`${p.name} · Schedule 2027`);y=pdfLegend(doc,y);
+  doc.autoTable({...TB,startY:y,head:[['Division','Saturday','B/F 2026','+ Earned','- Taken','Balance','AL','Sick','Onsite']],body:[[p.div,p.g==='S'?'Every Sat':'Group '+p.g,s.bf,s.e,s.t,s.bal,s.al,s.sk,s.on]]});
+  for(let m=0;m<12;m++){let y2=doc.lastAutoTable.finalY+8;if(y2>250){doc.addPage();y2=16}const t=monTot(p,m);doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(0);doc.text(`${MN[m]} 2027`,10,y2);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.text(`+ Earned ${t.e}   - Taken ${t.t}   AL ${t.al}   Sick ${t.sk}   Onsite ${t.on}`,45,y2);
+   doc.autoTable({...TB,startY:y2+2.5,head:[['Date','Day','Original','Status','Pending','Note']],body:monRows(p,m).map(r=>[r[0],r[1],r[2],r[3],pvTxt(r[4]),r[5]||r[6]]),styles:{...TB.styles,fontSize:7,cellPadding:1.1},columnStyles:{5:{cellWidth:55}}})}
+  await saveFile(`${p.name.replace(/\s+/g,'_')}_Schedule_2027_${stamp()}.pdf`,doc.output('blob'))},
+ 'sat-xlsx':async()=>{if(!selSat.size){toast('Select at least one Saturday');return}await load(XL);const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws(['Saturday','Division','Name','Plan','Now (if changed)'],satRows(),[20,12,22,10,28]),'Saturdays');await saveFile(`Vibes_Saturdays_2027_${stamp()}.xlsx`,wbOut(wb))},
+ 'sat-pdf':async()=>{if(!selSat.size){toast('Select at least one Saturday');return}const doc=await pdfDoc();let y=pdfHead(doc,'Saturdays 2027 · Working and OFF');y=pdfLegend(doc,y);
+  [...selSat].sort((a,b)=>a-b).forEach((i,n)=>{const[m,d]=sats[i];if(n){y=doc.lastAutoTable.finalY+10;if(y>250){doc.addPage();y=18}}doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text(`Saturday ${fmtD(m,d)}`,10,y);
+   const body=[];DIVS.forEach(dv=>{const ps=TEAM.filter(p=>p.div===dv);if(!ps.length)return;const w=ps.filter(p=>isWork(defStatus(p,m,d))),o=ps.filter(p=>!isWork(defStatus(p,m,d)));const nm=p=>{const x=day(p,m,d),or=defStatus(p,m,d);return p.name+(x.s!==or?` (now: ${ST[x.s]})`:'')};body.push([dv,w.map(nm).join('\n')||'-',o.map(nm).join('\n')||'-'])});
+   doc.autoTable({...TB,startY:y+3,head:[['Division','Working','OFF']],body,columnStyles:{0:{fontStyle:'bold',cellWidth:30}}})});
+  await saveFile(`Vibes_Saturdays_2027_${stamp()}.pdf`,doc.output('blob'))},
+ 'team-xlsx':async()=>{await load(XL);const m=+$('tMon').value,f=$('tDiv').value,g=teamGrid(m,f);const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,gridSheet(g),MN[m]);
+  await saveFile(`Vibes_Team_${MN[m]}_2027_${stamp()}.xlsx`,wbOut(wb))},
+ 'team-pdf':async()=>{const m=+$('tMon').value,f=$('tDiv').value,g=teamGrid(m,f);const doc=await pdfDoc('landscape');let y=pdfHead(doc,`Team month view · ${MN[m]} 2027${f?' · '+f:''}`);y=pdfLegend(doc,y);
+  const body=g.body.map(b=>b.div?[{content:b.div,colSpan:g.head.length,styles:{fillColor:[11,11,11],textColor:[186,255,0],fontStyle:'bold'}}]:b.r);const codes=g.body.map(b=>b.div?null:b.c);
+  doc.autoTable({...TB,startY:y,head:[g.head.map(h=>h.replace(' ','\n'))],body,styles:{...TB.styles,fontSize:6.5,halign:'center',cellPadding:1},columnStyles:{0:{halign:'left',cellWidth:34,fontSize:7.5}},
+   didParseCell:c=>{if(c.section!=='body'||c.column.index===0)return;const cc=codes[c.row.index];if(!cc)return;const k=cc[c.column.index];if(k&&RGB[k]){c.cell.styles.fillColor=RGB[k];if(k==='E'||k==='F'||k==='H')c.cell.styles.textColor=255}}});
+  await saveFile(`Vibes_Team_${MN[m]}_2027_${stamp()}.pdf`,doc.output('blob'))}
+};
+
+const psOf=pid=>pid==='all'?TEAM:[TEAM.find(p=>p.id===pid)];
+const detRows=(k,ps)=>ps.flatMap(p=>listDays(p,k)).map(r=>[r.p.name,r.p.div,fmtD(r.m,r.d),DN[new Date(2027,r.m,r.d).getDay()],ST[r.o],ST[r.x.s],r.x.v,r.x.n]);
+const KN={e:'Earned',t:'Taken',al:'Annual_Leave',sk:'Sick',on:'Onsite'};
+const pdfTxt=t=>String(t).replace(/−/g,'-');
+const pvTxt=v=>v>0?'+1':v<0?'-1':'0';
+const whoName=pid=>pid==='all'?'Whole team':TEAM.find(p=>p.id===pid).name;
+const fnBase=pid=>(pid==='all'?'Vibes_Team':whoName(pid).replace(/\s+/g,'_'));
+const monRows=(p,m)=>{const out=[];for(let d=1;d<=dim(m);d++){const x=day(p,m,d);out.push([fmtD(m,d),DN[new Date(2027,m,d).getDay()],ST[defStatus(p,m,d)],ST[x.s],x.v,x.n,hol()[iso(m,d)]||''])}return out};
+const monTot=(p,m)=>{let e=0,t=0,al=0,sk=0,on=0;for(let d=1;d<=dim(m);d++){const x=day(p,m,d);if(x.v>0)e++;if(x.v<0)t++;if(x.s==='A')al++;if(x.s==='S')sk++;if(x.s==='N'||x.s==='F')on++}return{e,t,al,sk,on}};
+Object.assign(EXPORTS,{
+ 'mon-xlsx':async()=>{await load(XL);const p=P(),m=cur.m,t=monTot(p,m);const rows=monRows(p,m);const s=XLSX.utils.aoa_to_sheet([[`${p.name} · ${p.div} · ${MN[m]} 2027`],[],['Date','Day','Original','Status','Pending','Note','Holiday'],...rows,[],['Totals'],['+ Earned',t.e],['− Taken',t.t],['AL days',t.al],['Sick days',t.sk],['Onsite days',t.on]]);s['!cols']=[13,6,26,26,8,40,24].map(w=>({wch:w}));s.__hdr=2;const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,s,MN[m]);
+  await saveFile(`${fnBase(p.id)}_${MN[m]}_2027_${stamp()}.xlsx`,wbOut(wb))},
+ 'mon-pdf':async()=>{const p=P(),m=cur.m,t=monTot(p,m);const doc=await pdfDoc();let y=pdfHead(doc,`${p.name} · ${MN[m]} 2027`,`${p.div} · Saturday: ${p.g==='S'?'every Saturday':'Group '+p.g} · Samir@vibes.ae · exported ${stamp()}`);y=pdfLegend(doc,y);
+  doc.autoTable({...TB,startY:y,head:[['+ Earned','- Taken','AL days','Sick days','Onsite days']],body:[[t.e,t.t,t.al,t.sk,t.on]]});
+  const rows=monRows(p,m);const codes=[];for(let d=1;d<=dim(m);d++)codes.push(day(p,m,d).s);
+  doc.autoTable({...TB,startY:doc.lastAutoTable.finalY+5,head:[['Date','Day','Original','Status','Pending','Note']],body:rows.map(r=>[r[0],r[1],r[2],r[3],pvTxt(r[4]),r[5]||r[6]]),styles:{...TB.styles,fontSize:7.5,cellPadding:1.3},columnStyles:{5:{cellWidth:50}},
+});
+  await saveFile(`${fnBase(p.id)}_${MN[m]}_2027_${stamp()}.pdf`,doc.output('blob'))},
+ 'dlg-xlsx':async()=>{await load(XL);const{k,pid}=dState,wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws(CHH,detRows(k,psOf(pid)),[22,12,13,6,26,26,8,40]),CRIT[k][0].replace(/[^A-Za-z +]/g,'').trim().slice(0,30));
+  await saveFile(`${fnBase(pid)}_${KN[k]}_2027_${stamp()}.xlsx`,wbOut(wb))},
+ 'dlg-pdf':async()=>{const{k,pid}=dState,rows=detRows(k,psOf(pid));const doc=await pdfDoc();let y=pdfHead(doc,pdfTxt(`${CRIT[k][0]} · ${whoName(pid)}`));y=pdfLegend(doc,y);
+  doc.autoTable({...TB,startY:y,head:[CHH],body:rows.length?rows.map(r=>[...r.slice(0,6),pvTxt(r[6]),r[7]]):[['No days yet','','','','','','','']],columnStyles:{7:{cellWidth:45}}});
+  await saveFile(`${fnBase(pid)}_${KN[k]}_2027_${stamp()}.pdf`,doc.output('blob'))},
+ 'dall-xlsx':async()=>{await load(XL);const{pid}=dState,ps=psOf(pid),wb=XLSX.utils.book_new();const names={e:'Earned (+1)',t:'Taken (-1)',al:'Annual leave',sk:'Sick',on:'Onsite'};
+  const sum=XLSX.utils.aoa_to_sheet([['Type','Days'],...Object.keys(CRIT).map(k=>[names[k],detRows(k,ps).length])]);sum['!cols']=[{wch:16},{wch:8}];XLSX.utils.book_append_sheet(wb,sum,'Totals');
+  Object.keys(CRIT).forEach(k=>XLSX.utils.book_append_sheet(wb,ws(CHH,detRows(k,ps),[22,12,13,6,26,26,8,40]),names[k]));
+  await saveFile(`${fnBase(pid)}_All_Details_2027_${stamp()}.xlsx`,wbOut(wb))},
+ 'dall-pdf':async()=>{const{pid}=dState,ps=psOf(pid);const doc=await pdfDoc();let y=pdfHead(doc,`All details · ${whoName(pid)}`);y=pdfLegend(doc,y);const names={e:'Earned (+1)',t:'Taken (-1)',al:'Annual leave',sk:'Sick',on:'Onsite'};
+  doc.autoTable({...TB,startY:y,head:[Object.values(names)],body:[Object.keys(CRIT).map(k=>detRows(k,ps).length)]});
+  Object.keys(CRIT).forEach(k=>{const rows=detRows(k,ps);let yy=doc.lastAutoTable.finalY+9;if(yy>265){doc.addPage();yy=18}doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text(`${names[k]} (${rows.length})`,10,yy);
+   doc.autoTable({...TB,startY:yy+3,head:[CHH],body:rows.length?rows.map(r=>[...r.slice(0,6),pvTxt(r[6]),r[7]]):[['No days yet','','','','','','','']],columnStyles:{7:{cellWidth:45}}})});
+  await saveFile(`${fnBase(pid)}_All_Details_2027_${stamp()}.pdf`,doc.output('blob'))}
+});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-x]');if(!b)return;const fn=EXPORTS[b.dataset.x];if(!fn)return;b.disabled=true;const t=b.textContent;b.textContent='Preparing…';try{await fn()}catch(err){toast('Export failed, please try again')}finally{b.disabled=false;b.textContent=t}});
+document.querySelectorAll('.exp').forEach(x=>x.hidden=false);
+
+/* start */
+show(location.hash.slice(1)||'plan');renderAll();
+const gate=v=>{$('gate').classList.toggle('show',!!v);['gPin','gSetup','gWho'].forEach(id=>$(id).hidden=id!==v)};
+const logout=msg=>{PIN='';try{localStorage.removeItem('vts27_pin')}catch(e){}clearInterval(window._poll);gate('gPin');$('pinErr').textContent=msg||''};
+const showWho=()=>{$('whoami').innerHTML=ME?`${esc(ME)} <button id="chgMe">change</button>`:'';const b=$('chgMe');if(b)b.onclick=()=>{$('whoSel').value=ME;gate('gWho')}};
+$('whoSel').innerHTML='<option value="">Select your name</option>'+DIVS.map(dv=>`<optgroup label="${dv}">`+TEAM.filter(p=>p.div===dv).map(p=>`<option>${esc(p.name)}</option>`).join('')+'</optgroup>').join('')+'<option>HR</option>';
+$('whoBtn').onclick=()=>{const v=$('whoSel').value;if(!v)return;ME=v;try{localStorage.setItem('vts27_me',ME)}catch(e){}showWho();gate('')};
+const loadData=async(first)=>{try{const r=await call({action:'load'});if(!r.ok){if(r.err==='pin'){logout('Please enter the PIN.');return}throw r}
+  ROLE=r.role;isAdmin=ROLE==='admin';canWrite=true;$('tSet').hidden=!isAdmin;
+  if(!$('dRows').contains(document.activeElement)){DOCS=r.days||{};CFG={open:(r.cfg&&r.cfg.open)||{},hol:(r.cfg&&r.cfg.hol)||null};renderAll()}
+  ready=true;note('Live',true);banner('')}catch(e){note('Offline',false);if(first)banner('Can’t reach the schedule data right now. Please check your internet.')}};
+const start=async()=>{gate('');await loadData(true);if(!ME)gate('gWho');showWho();clearInterval(window._poll);window._poll=setInterval(()=>{if(!document.hidden)loadData(false)},20000)};
+$('pinForm').addEventListener('submit',async e=>{e.preventDefault();$('pinErr').textContent='Checking…';PIN=$('pinIn').value.trim();try{const r=await call({action:'login'});if(r.ok){try{localStorage.setItem('vts27_pin',PIN)}catch(x){}$('pinIn').value='';$('pinErr').textContent='';start()}else{$('pinErr').textContent='Wrong PIN, please try again.'}}catch(x){$('pinErr').textContent='No connection. Please try again.'}});
+$('setupForm').addEventListener('submit',async e=>{e.preventDefault();const t=$('stTeam').value.trim(),a=$('stAdmin').value.trim();if(t.length<4||a.length<4||t===a){$('setupErr').textContent='Use at least 4 digits, and make the two PINs different.';return}
+ try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'setup',team:t,admin:a})}).then(x=>x.json());if(r.ok){PIN=a;try{localStorage.setItem('vts27_pin',PIN)}catch(x){}start()}else $('setupErr').textContent='Setup was already done. Please use the PIN.'}catch(x){$('setupErr').textContent='No connection. Please try again.'}});
+$('pinChange').addEventListener('submit',async e=>{e.preventDefault();const t=$('pcTeam').value.trim(),a=$('pcAdmin').value.trim();if(!t&&!a)return;if((t&&t.length<4)||(a&&a.length<4)){toast('PINs need at least 4 digits');return}
+ try{const r=await call({action:'changePins',team:t||undefined,admin:a||undefined});if(r.ok){if(a){PIN=a;try{localStorage.setItem('vts27_pin',PIN)}catch(x){}}$('pcTeam').value='';$('pcAdmin').value='';toast('PINs saved')}else toast('Could not change PINs')}catch(x){toast('No connection')}});
+(async()=>{if(PIN){start();return}try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'status'})}).then(x=>x.json());gate(r.setup?'gSetup':'gPin')}catch(e){gate('gPin');$('pinErr').textContent='No connection right now.'}})();
+}
+</script>
+</body></html>
