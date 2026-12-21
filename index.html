@@ -287,7 +287,7 @@ $('dRows').addEventListener('change',e=>{const el=e.target.closest('[data-k]');i
 /* team month */
 $('tMon').innerHTML=MN.map((m,i)=>`<option value="${i}" ${i===cur.m?'selected':''}>${m} 2027</option>`).join('');
 const renderTeam=()=>{const m=+$('tMon').value,f=$('tDiv').value;let h='<tr><th style="text-align:left;padding:4px 8px">Name</th>';for(let d=1;d<=dim(m);d++){const w=new Date(2027,m,d).getDay();h+=`<th class="${w===6?'sat':''}">${DN[w][0]}<br>${d}</th>`}h+='</tr>';
- let lastDv='';TEAM.filter(p=>!f||p.div===f).forEach(p=>{if(p.div!==lastDv){lastDv=p.div;h+=`<tr class="sep"><td colspan="${dim(m)+1}">${p.div}</td></tr>`}h+=`<tr><td class="n">${esc(p.name)}</td>`;for(let d=1;d<=dim(m);d++){const x=day(p,m,d);const o=defStatus(p,m,d);h+=`<td class="c ${x.s}${x.s!==o?' chg':''}" title="${esc(p.name)} ${d} ${MN[m]}: ${ST[x.s]}${x.s!==o?' (original: '+ST[o]+')':''}${x.n?' · '+esc(x.n):''}">${SH[x.s]}${x.v>0?'<sup class="pos">+1</sup>':x.v<0?'<sup class="neg">−1</sup>':''}</td>`}h+='</tr>'});$('tg').innerHTML=h};
+ let lastDv='';TEAM.filter(p=>!f||p.div===f).forEach(p=>{if(p.div!==lastDv){lastDv=p.div;h+=`<tr class="sep"><td colspan="${dim(m)+1}"><span class="dvl">${p.div}</span></td></tr>`}h+=`<tr><td class="n">${esc(p.name)}</td>`;for(let d=1;d<=dim(m);d++){const x=day(p,m,d);const o=defStatus(p,m,d);h+=`<td class="c ${x.s}${x.s!==o?' chg':''}" title="${esc(p.name)} ${d} ${MN[m]}: ${ST[x.s]}${x.s!==o?' (original: '+ST[o]+')':''}${x.n?' · '+esc(x.n):''}">${SH[x.s]}${x.v>0?'<sup class="pos">+1</sup>':x.v<0?'<sup class="neg">−1</sup>':''}</td>`}h+='</tr>'});$('tg').innerHTML=h};
 $('tMon').addEventListener('change',renderTeam);$('tDiv').addEventListener('change',renderTeam);
 
 /* settings */
@@ -311,7 +311,7 @@ const renderSats=()=>{const li=r=>`<li><span>${esc(r.p.name)}</span>${r.x.s!==r.
    return`<div><h3 class="dvh">${dv}</h3><div class="wo"><div><h4>Working · ${w.length}</h4><ul>${w.map(li).join('')||'<li><small>Nobody</small></li>'}</ul></div><div><h4 class="off">OFF · ${o.length}</h4><ul>${o.map(li).join('')||'<li><small>Nobody</small></li>'}</ul></div></div></div>`}).join('');
   return`<section class="panel satblk"><div class="ph"><h2>Saturday ${d} ${MN[m]} 2027</h2><span class="tag">Working: ${rows.filter(r=>r.o==='W').length} · OFF: ${rows.filter(r=>r.o!=='W').length}</span></div><div class="sat2">${boxes}</div></section>`}).join(''):'<section class="panel"><p style="margin:0;color:var(--mut)">Select a Saturday above.</p></section>'};
 const renderPlan=()=>{const pm=+$('pMon').value,f=$('pDiv').value;let h='<tr><th style="text-align:left;padding:4px 8px">Name</th>';for(let dd=1;dd<=dim(pm);dd++){const w=new Date(2027,pm,dd).getDay();h+=`<th class="${w===6?'sat':''}">${DN[w][0]}<br>${dd}</th>`}h+='</tr>';let lastDv='';
- TEAM.filter(p=>!f||p.div===f).forEach(p=>{if(p.div!==lastDv){lastDv=p.div;h+=`<tr class="sep"><td colspan="${dim(pm)+1}">${p.div}</td></tr>`}h+=`<tr><td class="n">${esc(p.name)}</td>`;for(let dd=1;dd<=dim(pm);dd++){const s=defStatus(p,pm,dd);h+=`<td class="c ${s}" title="${esc(p.name)} ${dd} ${MN[pm]}: ${ST[s]} (plan)">${SH[s]}</td>`}h+='</tr>'});$('pg').innerHTML=h};
+ TEAM.filter(p=>!f||p.div===f).forEach(p=>{if(p.div!==lastDv){lastDv=p.div;h+=`<tr class="sep"><td colspan="${dim(pm)+1}"><span class="dvl">${p.div}</span></td></tr>`}h+=`<tr><td class="n">${esc(p.name)}</td>`;for(let dd=1;dd<=dim(pm);dd++){const s=defStatus(p,pm,dd);h+=`<td class="c ${s}" title="${esc(p.name)} ${dd} ${MN[pm]}: ${ST[s]} (plan)">${SH[s]}</td>`}h+='</tr>'});$('pg').innerHTML=h};
 ['pMon','pDiv'].forEach(id=>$(id).addEventListener('change',renderPlan));renderSatPick();
 const renderAll=()=>{renderSummary();renderPerson();renderTeam();renderPlan();renderSats();renderSettings()};
 
@@ -472,4 +472,17 @@ $('pinChange').addEventListener('submit',async e=>{e.preventDefault();const t=$(
 (async()=>{if(PIN){start();return}try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'status'})}).then(x=>x.json());gate(r.setup?'gSetup':'gPin')}catch(e){gate('gPin');$('pinErr').textContent='No connection right now.'}})();
 }
 </script>
+<style>
+/* Frozen names column when scrolling sideways */
+.tg td.n,.tg th:first-child{position:sticky;left:0;z-index:2;background:var(--card);box-shadow:2px 0 0 var(--line)}
+.tg th:first-child{z-index:3}
+.tg tr.sep td .dvl{position:sticky;left:8px}
+#sum th:first-child,#sum td:first-child{position:sticky;left:0;z-index:2;background:var(--card);box-shadow:2px 0 0 var(--line)}
+@media (max-width:760px){
+ .tg{width:max-content;table-layout:auto}
+ .tg td.c{min-width:32px;width:32px;height:32px}
+ .tg td.n,.tg th:first-child{width:124px;min-width:124px;max-width:124px;white-space:normal;font-size:12px;line-height:1.2;padding:4px 6px}
+ #sum td:first-child,#sum th:first-child{text-align:left;white-space:nowrap}#sum td:first-child .lnk{text-align:left;font-size:14px}
+}
+</style>
 </body></html>
