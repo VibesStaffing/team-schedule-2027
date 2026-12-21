@@ -138,7 +138,7 @@ dialog{border:0;border-radius:18px;padding:0;width:min(720px,94vw);max-height:84
 .mg i.h{color:var(--mut);height:16px;line-height:16px}
 .mg i.pl1::after,.mg i.mi1::after{content:'';position:absolute;top:2px;right:2px;width:5px;height:5px;border-radius:50%}
 .mg i.pl1::after{background:var(--pu)}.mg i.mi1::after{background:#0b0b0b;box-shadow:0 0 0 1px #fff}
-.W{background:var(--sW)}.N{background:light-dark(#dff3ff,#0d2633)}.E,.F{background:var(--pu);color:#fff}.O{background:var(--sO);color:var(--mut)}.A{background:var(--sA)}.S{background:var(--sS)}.P{background:var(--sP);color:#0b0b0b}.H{background:var(--sH);color:#fff}
+.W{background:var(--sW)}.N{background:light-dark(#dff3ff,#0d2633)}.E{background:var(--pu);color:#fff}.F{background:#1565ff;color:#fff}.O{background:var(--sO);color:var(--mut)}.A{background:var(--sA)}.S{background:var(--sS)}.P{background:var(--sP);color:#0b0b0b}.H{background:var(--sH);color:#fff}
 .tdy{outline:2px solid var(--pu)}
 </style>
 <main class="wrap" id="v-person" hidden>
@@ -357,7 +357,7 @@ const fullYear=p=>{const out=[];for(let m=0;m<12;m++)for(let d=1;d<=dim(m);d++){
 const satRows=()=>{const out=[];[...selSat].sort((a,b)=>a-b).forEach(i=>{const[m,d]=sats[i];TEAM.forEach(p=>{const o=defStatus(p,m,d),x=day(p,m,d);out.push([`Sat ${fmtD(m,d)}`,p.div,p.name,isWork(o)?'Working':'OFF',x.s!==o?ST[x.s]:''])})});return out};
 const teamGrid=(m,f)=>{const ps=TEAM.filter(p=>!f||p.div===f);const head=['Name',...Array.from({length:dim(m)},(_,i)=>`${DN[new Date(2027,m,i+1).getDay()].slice(0,2)} ${i+1}`)];const body=[];let last='';ps.forEach(p=>{if(p.div!==last){last=p.div;body.push({div:p.div})}const r=[p.name],c=[''];for(let d=1;d<=dim(m);d++){const x=day(p,m,d);r.push((SH[x.s]||'')+(x.v>0&&!SH[x.s]?'+1':''));c.push(x.s)}body.push({r,c})});return{head,body}};
 const saveFile=async(name,data)=>{const b=data instanceof Blob?data:new Blob([data]);const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Downloaded: '+name)};
-const HEX={W:'F3FFD9',N:'DFF3FF',E:'CE00FF',F:'CE00FF',O:'ECECEA',A:'F1D4FF',S:'FFE0D4',P:'BAFF00',H:'283338'};
+const HEX={W:'F3FFD9',N:'DFF3FF',E:'CE00FF',F:'1565FF',O:'ECECEA',A:'F1D4FF',S:'FFE0D4',P:'BAFF00',H:'283338'};
 const LBL2K={};Object.entries(ST).forEach(([k,v])=>LBL2K[v]=k);LBL2K['Working']='W';LBL2K['OFF']='O';
 const KEY=[['W','Working office (no pending)','blank','0'],['N','Working onsite (no pending)','ON','0'],['E','Working office (pending)','+1','+1'],['F','Working onsite (pending)','+1','+1'],['O','OFF','blank','0'],['H','Public holiday','PH','0'],['A','Annual leave','AL','0'],['S','Sick','SL','0'],['P','Pending OFF','−1','−1']];
 const fillOf=k=>({fill:{patternType:'solid',fgColor:{rgb:HEX[k]}},font:{name:'Arial',sz:10,color:{rgb:(k==='E'||k==='F'||k==='H')?'FFFFFF':'0B0B0B'},bold:k==='E'||k==='F'||k==='P'},alignment:{vertical:'center'},border:{top:{style:'thin',color:{rgb:'DDDDDD'}},bottom:{style:'thin',color:{rgb:'DDDDDD'}},left:{style:'thin',color:{rgb:'DDDDDD'}},right:{style:'thin',color:{rgb:'DDDDDD'}}}});
