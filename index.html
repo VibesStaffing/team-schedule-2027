@@ -14,7 +14,28 @@ button,select,input{font:inherit;font-size:16px;min-height:40px;border-radius:10
 button{cursor:pointer;font-weight:600}
 :focus-visible{outline:3px solid var(--pu);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
+</style><style>
+/* Laptop & big screens: use the full width */
+@media (min-width:1100px){
+ .wrap{max-width:none;padding:0 clamp(20px,2.2vw,40px)}
+ .hd{padding:20px clamp(20px,2.2vw,40px) 0}.tabs{padding:14px clamp(20px,2.2vw,40px) 0}
+ .brand h1{font-size:30px}.brand p{font-size:14px}.who,.whoami{font-size:14px}
+ .tabs button{font-size:17px;padding:0 20px;min-height:48px}
+ .panel{padding:20px 22px}.ph h2{font-size:24px}
+ .tg{table-layout:fixed;width:100%}
+ .tg th:first-child,.tg td.n{width:clamp(190px,13vw,260px)}
+ .tg td.n{font-size:14px;padding:6px 10px}
+ .tg th{font-size:12px;padding:6px 2px}
+ .tg td.c{width:auto;height:34px;font-size:12px}
+ .tg tr.sep td{font-size:13px;padding:7px 10px}
+ .legend{font-size:13px;gap:16px}
+ .pl{grid-template-columns:260px minmax(0,1fr);gap:24px}
+ table{font-size:15px}th{font-size:13px}
+ .months{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media (min-width:1600px){.months{grid-template-columns:repeat(6,minmax(0,1fr))}body{font-size:16px}.tg td.c{height:38px;font-size:13px}.tg th{font-size:13px}.tg td.n{font-size:15px}}
+</style>
+</head><body>
 <style>
 header{background:#0b0b0b;color:#fff}
 .hd{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;padding:18px 16px 0}
