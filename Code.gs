@@ -71,6 +71,19 @@ function cleanStaff_(list) {
   });
   return out;
 }
+function seen_(r, role, P) {
+  const by = String(r.by || '').slice(0, 60); if (!by) return;
+  const c = CacheService.getScriptCache(), now = Date.now();
+  c.put('p_' + by, JSON.stringify({ t: now, tab: String(r.tab || '').slice(0, 20), away: !!r.away, role: role }), 180);
+  if (!c.get('l_' + by)) { P.setProperty('ls_' + by, String(now)); c.put('l_' + by, '1', 300); }
+}
+function online_(P) {
+  const all = P.getProperties(), names = Object.keys(all).filter(k => k.indexOf('ls_') === 0).map(k => k.slice(3));
+  const got = names.length ? CacheService.getScriptCache().getAll(names.map(n => 'p_' + n)) : {};
+  const now = Date.now(), on = [], seen = {};
+  names.forEach(n => { seen[n] = Number(all['ls_' + n]) || 0; const v = got['p_' + n]; if (v) { try { const o = JSON.parse(v); if (now - o.t < 70000) { o.name = n; on.push(o); } seen[n] = Math.max(seen[n], o.t); } catch (e) {} } });
+  return { online: on, seen: seen, now: now };
+}
 function doPost(e) {
   let r; try { r = JSON.parse(e.postData.contents); } catch (x) { return out_({ ok: false, err: 'bad' }); }
   const P = PropertiesService.getScriptProperties();
@@ -91,6 +104,8 @@ function doPost(e) {
     if (r.action === 'login' || (r.action === 'load' && !r.by)) return out_({ ok: true, role, needName: true, temps: temps.map(x => x.name) });
     me = temps.find(x => x.name === String(r.by || ''));
     if (!me) return out_({ ok: false, err: 'noaccess' });
+    if (r.action === 'load' || r.action === 'ping') seen_(r, role, P);
+    if (r.action === 'ping') return out_({ ok: true });
     if (r.action === 'load') {
       const ids = cfg.staff.filter(x => x.div === me.div).map(x => x.id); const all = readDays_(); const days = {};
       Object.keys(all).forEach(k => { if (ids.indexOf(k.split('-')[0]) >= 0) days[k] = all[k]; });
@@ -100,7 +115,10 @@ function doPost(e) {
     if (r.action !== 'saveDay') return out_({ ok: false, err: 'admin' });
   }
   if (r.action === 'login') return out_({ ok: true, role });
-  if (r.action === 'load') return out_({ ok: true, role, days: readDays_(), cfg: readCfg_() });
+  if (r.action === 'load' || r.action === 'ping') seen_(r, role, P);
+  const pres = role === 'admin' && (r.action === 'load' || r.action === 'ping') ? { pres: online_(P) } : {};
+  if (r.action === 'ping') return out_(Object.assign({ ok: true }, pres));
+  if (r.action === 'load') return out_(Object.assign({ ok: true, role, days: readDays_(), cfg: readCfg_() }, pres));
   if (role === 'hr') return out_({ ok: false, err: 'readonly' });
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
