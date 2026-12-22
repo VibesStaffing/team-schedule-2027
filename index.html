@@ -53,7 +53,7 @@ header{background:#0b0b0b;color:#fff}
 <header><div class="wrap" style="padding:0">
 <div class="hd"><div class="brand"><div class="mark">V</div><div><h1>Team Schedule 2027</h1><p>Vibes Project Delivery · Samir@vibes.ae</p></div></div>
 <div class="who"><span class="whoami" id="whoami"></span><span class="dot" id="live"></span><span id="status">Connecting…</span></div></div>
-<nav class="tabs" role="tablist" id="tabs"><button role="tab" data-v="plan" aria-selected="true">Original schedule</button><button role="tab" data-v="summary" aria-selected="false">Summary</button><button role="tab" data-v="person" aria-selected="false">Personal calendars</button><button role="tab" data-v="team" aria-selected="false">Team month view</button><button role="tab" data-v="sat" aria-selected="false">Saturdays</button><button role="tab" data-v="settings" aria-selected="false" id="tSet" hidden>Settings</button></nav>
+<nav class="tabs" role="tablist" id="tabs"><button role="tab" data-v="plan" aria-selected="true">Original schedule</button><button role="tab" data-v="summary" aria-selected="false">Summary</button><button role="tab" data-v="person" aria-selected="false">Personal calendars</button><button role="tab" data-v="team" aria-selected="false">Team month view</button><button role="tab" data-v="sat" aria-selected="false">Saturdays</button><button role="tab" data-v="att" aria-selected="false">HR attendance</button><button role="tab" data-v="settings" aria-selected="false" id="tSet" hidden>Settings</button></nav>
 </div></header>
 <div class="wrap"><div class="banner" id="banner"></div></div>
 <style>
@@ -138,7 +138,8 @@ dialog{border:0;border-radius:18px;padding:0;width:min(720px,94vw);max-height:84
 .mg i.h{color:var(--mut);height:16px;line-height:16px}
 .mg i.pl1::after,.mg i.mi1::after{content:'';position:absolute;top:2px;right:2px;width:5px;height:5px;border-radius:50%}
 .mg i.pl1::after{background:var(--pu)}.mg i.mi1::after{background:#0b0b0b;box-shadow:0 0 0 1px #fff}
-.W{background:var(--sW)}.N{background:light-dark(#dff3ff,#0d2633)}.E{background:var(--pu);color:#fff}.F{background:#1565ff;color:#fff}.O{background:var(--sO);color:var(--mut)}.A{background:var(--sA)}.S{background:var(--sS)}.P{background:var(--sP);color:#0b0b0b}.H{background:var(--sH);color:#fff}.X{background:repeating-linear-gradient(135deg,light-dark(#f1f1ef,#1e2123) 0 4px,light-dark(#e2e2de,#2b2f31) 4px 8px);color:var(--mut)}
+.W{background:var(--sW)}.N{background:light-dark(#dff3ff,#0d2633)}.E{background:var(--pu);color:#fff}.F{background:#1565ff;color:#fff}.O{background:var(--sO);color:var(--mut)}.A{background:var(--sA)}.S{background:var(--sS)}.P{background:var(--sP);color:#0b0b0b}.H{background:var(--sH);color:#fff}.OST{background:light-dark(#c9e8ff,#123349)}.WFH{background:light-dark(#eef7dc,#22301a)}.PNH{background:#e9a6ff;color:#0b0b0b}.ODP{background:#9fc2ff;color:#0b0b0b}.UL,.EL,.MAL,.PAL,.SPL,.CPL{background:light-dark(#f7e8ff,#2e1838)}.AB{background:#5d6468;color:#fff}.PLH{background:#dfff99;color:#0b0b0b}.PLA,.PLP,.PLAP{background:#d7ff66;color:#0b0b0b}
+.X{background:repeating-linear-gradient(135deg,light-dark(#f1f1ef,#1e2123) 0 4px,light-dark(#e2e2de,#2b2f31) 4px 8px);color:var(--mut)}
 .tdy{outline:2px solid var(--pu)}
 </style>
 <main class="wrap" id="v-person" hidden>
@@ -149,7 +150,7 @@ dialog{border:0;border-radius:18px;padding:0;width:min(720px,94vw);max-height:84
 <div class="months" id="months"></div>
 <section class="panel" style="margin-top:16px" id="dayPanel"><div class="ph"><h2 id="mTitle"></h2><div style="display:flex;gap:6px;flex-wrap:wrap"><span class="exp" hidden><button class="xb" data-x="mon-xlsx">Month Excel</button><button class="xb" data-x="mon-pdf">Month PDF</button></span><button id="mPrev" aria-label="Previous month">‹</button><button id="mNext" aria-label="Next month">›</button></div></div>
 <div class="scroll"><table class="days"><thead><tr><th>Date</th><th>Day</th><th>Original</th><th>Status</th><th>Pending</th><th style="width:45%">Note</th></tr></thead><tbody id="dRows"></tbody></table></div>
-<p style="color:var(--mut);font-size:12px;margin:10px 0 0">"Original" is the planned rotation and never changes. A purple mark means the status was changed from the original. Changes save on their own. Pending is set automatically from the status and cannot be typed: "(pending)" statuses give +1 and are only offered on an OFF day or holiday, "Pending OFF" gives −1 and is only offered on a working day. Add a short note for each change.</p></section>
+<p style="color:var(--mut);font-size:12px;margin:10px 0 0">"Original" is the planned rotation and never changes. A purple mark means the status was changed from the original. Changes save on their own. Pending is set automatically from the status and cannot be typed: "(pending)" statuses give +1 and are only offered on an OFF day or holiday, "Pending OFF" gives −1 and is only offered on a working day. Half-day options give ±½. Leave types (unpaid, emergency, maternity, paternity, special, compassion), absent, onsite travel and work from home don't change the balance; "paid on site" and "advance" pending OFF give −1. Add a short note for each change.</p></section>
 </div></div>
 </main>
 <style>
@@ -191,6 +192,13 @@ dialog{border:0;border-radius:18px;padding:0;width:min(720px,94vw);max-height:84
 <div id="satPick"></div></section>
 <div id="satOut"></div>
 </main>
+<main class="wrap" id="v-att" hidden>
+<section class="panel" style="margin-top:20px"><div class="ph"><h2>HR attendance sheet</h2></div>
+<p style="color:var(--mut);font-size:14px;margin-top:0">HR's monthly attendance form (VE/HR/FRM/026), filled in from the schedule. Pick the month and who it is for, then download Excel or PDF. For a division or the full team you get one tab (Excel) or one page (PDF) per person. Days come from each person's calendar: office P, onsite OS, pending day PN, pending OFF PL, annual leave AL, sick SL, public holiday PH; OFF days stay empty. Saturdays and Sundays are greyed as in HR's form.</p>
+<div class="aform"><label>Month<select id="aMon"></select></label><label>Who<select id="aWho"></select></label><span class="exp" hidden><button class="xb" data-x="att-xlsx">Excel</button><button class="xb" data-x="att-pdf">PDF</button></span></div>
+<p id="aInfo" style="font-size:14px;margin:12px 0 8px"></p>
+<div class="scroll"><table class="tg" id="aPrev"></table></div></section>
+</main>
 <main class="wrap" id="v-plan">
 <section class="panel" style="margin-top:20px"><div class="ph"><h2>Original schedule</h2><div style="display:flex;gap:6px;flex-wrap:wrap"><select id="pMon" aria-label="Month"></select><select id="pDiv" aria-label="Division"></select></div></div>
 <div class="legend" id="legend3"></div>
@@ -220,11 +228,14 @@ const DIVS=['Director','HO','FOH AUH','FOH DXB','Hospitality','TA','Finance'];
 const rank=p=>/manager/i.test(p.pos||'')?0:/lead/i.test(p.pos||'')?1:2;
 const sortStaff=l=>l.slice().sort((a,b)=>DIVS.indexOf(a.div)-DIVS.indexOf(b.div)||rank(a)-rank(b));
 let STAFF=SEED,TEAM=sortStaff(SEED);
-const ST={W:'Working office (no pending)',N:'Working onsite (no pending)',E:'Working office (pending)',F:'Working onsite (pending)',O:'OFF',H:'Public holiday',A:'Annual leave',S:'Sick',P:'Pending OFF',X:'Not with the team'};
-const SH={W:'',N:'ON',E:'+1',F:'+1',O:'',A:'AL',S:'SL',P:'−1',H:'PH',X:''};
-const PV={E:1,F:1,P:-1};
-const isWork=s=>'WNEF'.includes(s);
-const allowed=o=>o==='X'?['X']:o==='W'?['W','N','A','S','P']:[o,'E','F','A','S'];
+const ST={W:'Working office (no pending)',N:'Working onsite (no pending)',OST:'Onsite – travel',WFH:'Work from home',E:'Working office (pending)',F:'Working onsite (pending)',PNH:'Worked half day (pending ½)',ODP:'Worked OFF day – paid on site',O:'OFF',H:'Public holiday',A:'Annual leave',S:'Sick',UL:'Unpaid leave',EL:'Emergency leave',MAL:'Maternity leave',PAL:'Paternity leave',SPL:'Special leave',CPL:'Compassion leave',AB:'Absent',P:'Pending OFF',PLH:'Pending OFF – half day',PLA:'Advance pending OFF',PLP:'Pending OFF – paid on site',PLAP:'Advance pending OFF – paid on site',X:'Not with the team'};
+const HRC={W:'P',N:'OS',OST:'OST',WFH:'WFH',E:'PN',F:'PN',PNH:'PN-H',ODP:'OD-POS',O:'',H:'PH',A:'AL',S:'SL',UL:'UL',EL:'EL',MAL:'MAL',PAL:'PAL',SPL:'SPL',CPL:'CPL',AB:'AB',P:'PL',PLH:'PL-H',PLA:'PL-A',PLP:'PL-POS',PLAP:'PL-APOS',X:''};
+const SH={W:'',N:'ON',OST:'OST',WFH:'WFH',E:'+1',F:'+1',PNH:'+½',ODP:'OD',O:'',A:'AL',S:'SL',UL:'UL',EL:'EL',MAL:'MAL',PAL:'PAL',SPL:'SPL',CPL:'CPL',AB:'AB',P:'−1',PLH:'−½',PLA:'PLA',PLP:'POS',PLAP:'APS',H:'PH',X:''};
+const PV={E:1,F:1,PNH:0.5,P:-1,PLH:-0.5,PLA:-1,PLP:-1,PLAP:-1};
+const fv=v=>v>0?'+'+(v===0.5?'½':v):v<0?'−'+(v===-0.5?'½':-v):'0';
+const fvx=v=>v>0?'+'+v:v<0?'-'+(-v):'0';
+const WORKS=new Set(['W','N','OST','WFH','E','F','PNH','ODP']);const isWork=s=>WORKS.has(s);
+const allowed=o=>o==='X'?['X']:o==='W'?['W','N','OST','WFH','A','S','UL','EL','MAL','PAL','SPL','CPL','AB','P','PLH','PLA','PLP','PLAP']:[o,'E','F','PNH','ODP','A','S'];
 const MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const DEF_HOL={'2027-01-01':"New Year's Day",'2027-03-09':'Eid Al Fitr (expected)','2027-03-10':'Eid Al Fitr (expected)','2027-03-11':'Eid Al Fitr (expected)','2027-05-15':'Arafah Day (expected)','2027-05-16':'Eid Al Adha (expected)','2027-05-17':'Eid Al Adha (expected)','2027-05-18':'Eid Al Adha (expected)','2027-06-06':'Hijri New Year (expected)','2027-08-14':"Prophet Muhammad's Birthday (expected)",'2027-12-02':'Eid Al Etihad (National Day)','2027-12-03':'Eid Al Etihad (National Day)'};
@@ -247,11 +258,11 @@ const fmtK=k=>k?new Date(k+'T00:00').toLocaleDateString('en-GB',{day:'numeric',m
 const defStatus=(p,m,d)=>{if(!emp(p,m,d))return'X';const dt=new Date(2027,m,d),w=dt.getDay();if(hol()[iso(m,d)])return'H';if(w===0)return'O';if(w===6){if(p.g==='S')return'W';const wk=Math.round((dt-SAT0)/864e5/7);return((wk%2===0)===(p.g==='A'))?'O':'W'}return'W'};
 const entry=(pid,m,d)=>{const doc=DOCS[`${pid}-${p2(m+1)}`];return(doc&&doc.d&&doc.d[p2(d)])||{}};
 const day=(p,m,d)=>{if(!emp(p,m,d))return{s:'X',v:0,n:''};const e=entry(p.id,m,d);const s=ST[e.s]?e.s:defStatus(p,m,d);return{s,v:PV[s]||0,n:e.n||''}};
-const stats=p=>{let e=0,t=0,al=0,sk=0,po=0,on=0;for(let m=0;m<12;m++)for(let d=1;d<=dim(m);d++){const x=day(p,m,d);if(x.v>0)e+=x.v;if(x.v<0)t-=x.v;if(x.s==='A')al++;if(x.s==='S')sk++;if(x.s==='P')po++;if(x.s==='N'||x.s==='F')on++}const bf=+(CFG.open[p.id]||0);return{e,t,al,sk,po,on,bf,bal:bf+e-t}};
+const stats=p=>{let e=0,t=0,al=0,sk=0,po=0,on=0;for(let m=0;m<12;m++)for(let d=1;d<=dim(m);d++){const x=day(p,m,d);if(x.v>0)e+=x.v;if(x.v<0)t-=x.v;if(x.s==='A')al++;if(x.s==='S')sk++;if(x.s==='P')po++;if(x.s==='N'||x.s==='F'||x.s==='OST')on++}const bf=+(CFG.open[p.id]||0);return{e,t,al,sk,po,on,bf,bal:bf+e-t}};
 
 /* tabs */
-const views=['plan','summary','person','team','sat','settings'];
-const show=v=>{if(!views.includes(v))v='plan';if(v==='settings'&&!isAdmin)v='plan';if(v==='summary'&&ROLE==='temp')v='person';if(v!=='settings')pinReset();views.forEach(x=>$('v-'+x).hidden=x!==v);document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));if(location.hash!=='#'+v)history.replaceState(null,'','#'+v)};
+const views=['plan','summary','person','team','sat','att','settings'];
+const show=v=>{if(!views.includes(v))v='plan';if(v==='settings'&&!isAdmin)v='plan';if(v==='summary'&&ROLE==='temp')v='person';if(v!=='settings')pinReset();if(v==='att'&&typeof renderAtt==='function')setTimeout(renderAtt,0);views.forEach(x=>$('v-'+x).hidden=x!==v);document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));if(location.hash!=='#'+v)history.replaceState(null,'','#'+v)};
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)});
 window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
 
@@ -285,13 +296,13 @@ const renderPeople=()=>{$('people').innerHTML=DIVS.map(dv=>{const ps=PV_().filte
  $('pselm').innerHTML=PV_().map(p=>`<option value="${p.id}" ${p.id===cur.p?'selected':''}>${esc(p.name)} · ${p.div}</option>`).join('')};
 $('people').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b){cur.p=b.dataset.p;renderPerson()}});
 $('pselm').addEventListener('change',e=>{cur.p=e.target.value;renderPerson()});
-const renderMonths=()=>{const p=P();$('months').innerHTML=MN.map((mn,m)=>{const first=new Date(2027,m,1).getDay();let cells=DN.map(d=>`<i class="h">${d[0]}</i>`).join('')+'<i></i>'.repeat(first);let pe=0;for(let d=1;d<=dim(m);d++){const x=day(p,m,d);pe+=x.v;cells+=`<i class="${x.s}${x.v>0?' pl1':x.v<0?' mi1':''}${TODAY&&TODAY.m===m&&TODAY.d===d?' tdy':''}" title="${d} ${mn}: ${ST[x.s]}${x.v?` (${x.v>0?'+':''}${x.v})`:''}">${d}</i>`}return`<button class="mon" data-m="${m}" aria-pressed="${m===cur.m}"><h3>${mn}<small class="${pe>0?'pos':pe<0?'neg':''}">${pe?(pe>0?'+':'')+pe:''}</small></h3><div class="mg">${cells}</div></button>`}).join('')};
+const renderMonths=()=>{const p=P();$('months').innerHTML=MN.map((mn,m)=>{const first=new Date(2027,m,1).getDay();let cells=DN.map(d=>`<i class="h">${d[0]}</i>`).join('')+'<i></i>'.repeat(first);let pe=0;for(let d=1;d<=dim(m);d++){const x=day(p,m,d);pe+=x.v;cells+=`<i class="${x.s}${x.v>0?' pl1':x.v<0?' mi1':''}${TODAY&&TODAY.m===m&&TODAY.d===d?' tdy':''}" title="${d} ${mn}: ${ST[x.s]}${x.v?` (${fv(x.v)})`:''}">${d}</i>`}return`<button class="mon" data-m="${m}" aria-pressed="${m===cur.m}"><h3>${mn}<small class="${pe>0?'pos':pe<0?'neg':''}">${pe?(pe>0?'+':'')+pe:''}</small></h3><div class="mg">${cells}</div></button>`}).join('')};
 $('months').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b){cur.m=+b.dataset.m;renderMonths();renderDays();$('dayPanel').scrollIntoView({block:'start'})}});
 const optS=(s,o)=>{const ks=allowed(o);if(!ks.includes(s))ks.push(s);return ks.map(k=>`<option value="${k}" ${k===s?'selected':''}>${ST[k]}</option>`).join('')};
 const optV=v=>[[0,'0'],[1,'+1'],[-1,'−1']].map(([k,l])=>`<option value="${k}" ${k===v?'selected':''}>${l}</option>`).join('');
 const renderDays=()=>{const p=P(),m=cur.m;$('mTitle').textContent=`${MN[m]} 2027 · ${p.name}`;let h='';const dis0=canEdit(p)?'':'disabled';
  for(let d=1;d<=dim(m);d++){const dt=new Date(2027,m,d),w=dt.getDay(),x=day(p,m,d),hn=hol()[iso(m,d)],o=defStatus(p,m,d),dis=o==='X'?'disabled':dis0;
-  h+=`<tr class="${w===0||w===6?'we':''}${TODAY&&TODAY.m===m&&TODAY.d===d?' isT':''}${x.s!==o?' chg':''}" data-d="${d}"><td>${d} ${MN[m].slice(0,3)}</td><td>${DN[w]}</td><td><span class="orig ${o}">${ST[o]}</span></td><td><select class="st ${x.s}" data-k="s" ${dis} aria-label="Status ${d} ${MN[m]}">${optS(x.s,o)}</select></td><td><span class="pvl ${x.v>0?'pos':x.v<0?'neg':''}">${x.v>0?'+1':x.v<0?'−1':'0'}</span></td><td><input data-k="n" ${dis} value="${esc(x.n)}" placeholder="${hn?esc(hn):''}" aria-label="Note ${d} ${MN[m]}"></td></tr>`}
+  h+=`<tr class="${w===0||w===6?'we':''}${TODAY&&TODAY.m===m&&TODAY.d===d?' isT':''}${x.s!==o?' chg':''}" data-d="${d}"><td>${d} ${MN[m].slice(0,3)}</td><td>${DN[w]}</td><td><span class="orig ${o}">${ST[o]}</span></td><td><select class="st ${x.s}" data-k="s" ${dis} aria-label="Status ${d} ${MN[m]}">${optS(x.s,o)}</select></td><td><span class="pvl ${x.v>0?'pos':x.v<0?'neg':''}">${fv(x.v)}</span></td><td><input data-k="n" ${dis} value="${esc(x.n)}" placeholder="${hn?esc(hn):''}" aria-label="Note ${d} ${MN[m]}"></td></tr>`}
  $('dRows').innerHTML=h};
 const renderPerson=()=>{const p=P(),s=stats(p);$('pName').textContent=p.name;$('pInfo').textContent=[p.sid,p.div,p.pos,p.type,'Saturday: '+(p.g==='S'?'works every Saturday':'Group '+p.g),(p.from&&p.from>'2027-01-01')?'From '+fmtK(p.from):'',p.to?'Last working day '+fmtK(p.to):''].filter(Boolean).join(' · ');
  $('pStats').innerHTML=`<div class="main"><b>${s.bal}</b><span>Pending balance</span></div><button class="sb" data-dt="e" data-p="${p.id}"><b class="pos">${s.e?"+"+s.e:0}</b><span>Earned</span></button><button class="sb" data-dt="t" data-p="${p.id}"><b class="neg">${s.t?"−"+s.t:0}</b><span>Taken</span></button><button class="sb" data-dt="al" data-p="${p.id}"><b>${s.al}</b><span>AL days</span></button><button class="sb" data-dt="sk" data-p="${p.id}"><b>${s.sk}</b><span>Sick</span></button><button class="sb" data-dt="on" data-p="${p.id}"><b>${s.on}</b><span>Onsite days</span></button>`;
@@ -299,13 +310,13 @@ const renderPerson=()=>{const p=P(),s=stats(p);$('pName').textContent=p.name;$('
 $('mPrev').addEventListener('click',()=>{cur.m=(cur.m+11)%12;renderMonths();renderDays()});
 $('mNext').addEventListener('click',()=>{cur.m=(cur.m+1)%12;renderMonths();renderDays()});
 $('dRows').addEventListener('change',e=>{const el=e.target.closest('[data-k]');if(!el)return;const tr=el.closest('tr'),d=+tr.dataset.d,k=el.dataset.k;let patch={};
- if(k==='s'){patch.s=el.value;patch.v=PV[el.value]||0;el.className='st '+el.value;tr.classList.toggle('chg',el.value!==defStatus(P(),cur.m,d));const pv=tr.querySelector('.pvl'),v=patch.v;pv.textContent=v>0?'+1':v<0?'−1':'0';pv.className='pvl '+(v>0?'pos':v<0?'neg':'')}if(k==='n')patch.n=el.value.slice(0,300);
+ if(k==='s'){patch.s=el.value;patch.v=PV[el.value]||0;el.className='st '+el.value;tr.classList.toggle('chg',el.value!==defStatus(P(),cur.m,d));const pv=tr.querySelector('.pvl'),v=patch.v;pv.textContent=fv(v);pv.className='pvl '+(v>0?'pos':v<0?'neg':'')}if(k==='n')patch.n=el.value.slice(0,300);
  saveDay(cur.p,cur.m,d,patch)});
 
 /* team month */
 $('tMon').innerHTML=MN.map((m,i)=>`<option value="${i}" ${i===cur.m?'selected':''}>${m} 2027</option>`).join('');
 const renderTeam=()=>{const m=+$('tMon').value,f=$('tDiv').value;let h='<tr><th style="text-align:left;padding:4px 8px">Name</th>';for(let d=1;d<=dim(m);d++){const w=new Date(2027,m,d).getDay();h+=`<th class="${w===6?'sat':''}">${DN[w][0]}<br>${d}</th>`}h+='</tr>';
- let lastDv='';TEAM.filter(p=>(!f||p.div===f)&&empM(p,m)).forEach(p=>{if(p.div!==lastDv){lastDv=p.div;h+=`<tr class="sep"><td colspan="${dim(m)+1}"><span class="dvl">${p.div}</span></td></tr>`}h+=`<tr><td class="n">${esc(p.name)}</td>`;for(let d=1;d<=dim(m);d++){const x=day(p,m,d);const o=defStatus(p,m,d);h+=`<td class="c ${x.s}${x.s!==o?' chg':''}" title="${esc(p.name)} ${d} ${MN[m]}: ${ST[x.s]}${x.s!==o?' (original: '+ST[o]+')':''}${x.n?' · '+esc(x.n):''}">${SH[x.s]}${x.v>0?'<sup class="pos">+1</sup>':x.v<0?'<sup class="neg">−1</sup>':''}</td>`}h+='</tr>'});$('tg').innerHTML=h};
+ let lastDv='';TEAM.filter(p=>(!f||p.div===f)&&empM(p,m)).forEach(p=>{if(p.div!==lastDv){lastDv=p.div;h+=`<tr class="sep"><td colspan="${dim(m)+1}"><span class="dvl">${p.div}</span></td></tr>`}h+=`<tr><td class="n">${esc(p.name)}</td>`;for(let d=1;d<=dim(m);d++){const x=day(p,m,d);const o=defStatus(p,m,d);h+=`<td class="c ${x.s}${x.s!==o?' chg':''}" title="${esc(p.name)} ${d} ${MN[m]}: ${ST[x.s]}${x.s!==o?' (original: '+ST[o]+')':''}${x.n?' · '+esc(x.n):''}">${SH[x.s]}${(x.v&&!/[+−]/.test(SH[x.s]))?`<sup class="${x.v>0?'pos':'neg'}">${fv(x.v)}</sup>`:''}</td>`}h+='</tr>'});$('tg').innerHTML=h};
 $('tMon').addEventListener('change',renderTeam);$('tDiv').addEventListener('change',renderTeam);
 
 /* settings */
@@ -359,7 +370,7 @@ const renderSats=()=>{const li=r=>`<li><span>${esc(r.p.name)}</span>${r.x.s!==r.
 const renderPlan=()=>{const pm=+$('pMon').value,f=$('pDiv').value;let h='<tr><th style="text-align:left;padding:4px 8px">Name</th>';for(let dd=1;dd<=dim(pm);dd++){const w=new Date(2027,pm,dd).getDay();h+=`<th class="${w===6?'sat':''}">${DN[w][0]}<br>${dd}</th>`}h+='</tr>';let lastDv='';
  TEAM.filter(p=>(!f||p.div===f)&&empM(p,pm)).forEach(p=>{if(p.div!==lastDv){lastDv=p.div;h+=`<tr class="sep"><td colspan="${dim(pm)+1}"><span class="dvl">${p.div}</span></td></tr>`}h+=`<tr><td class="n">${esc(p.name)}</td>`;for(let dd=1;dd<=dim(pm);dd++){const s=defStatus(p,pm,dd);h+=`<td class="c ${s}" title="${esc(p.name)} ${dd} ${MN[pm]}: ${ST[s]} (plan)">${SH[s]}</td>`}h+='</tr>'});$('pg').innerHTML=h};
 ['pMon','pDiv'].forEach(id=>$(id).addEventListener('change',renderPlan));renderSatPick();
-const renderAll=()=>{if(ROLE==='temp'&&MYID)cur.p=MYID;renderSummary();renderPerson();renderTeam();renderPlan();renderSats();renderSettings();renderStaff()};
+const renderAll=()=>{if(ROLE==='temp'&&MYID)cur.p=MYID;renderSummary();renderPerson();renderTeam();renderPlan();renderSats();renderSettings();renderStaff();if(typeof renderAtt==='function')renderAtt()};
 
 /* saving */
 const note=(t,on)=>{$('status').textContent=t;$('live').className='dot'+(on?' on':'')};
@@ -372,17 +383,17 @@ const call=async(body)=>{const r=await fetch(API,{method:'POST',headers:{'Conten
 const saveDay=(pid,m,d,patch)=>{if(!canWrite)return;const key=`${pid}-${p2(m+1)}`,dd=p2(d);const p=TEAM.find(x=>x.id===pid);const before=day(p,m,d);
  const local=DOCS[key]?{...DOCS[key],d:{...(DOCS[key].d||{}),[dd]:{...entry(pid,m,d),...patch,b:ME}}}:{d:{[dd]:{...patch,b:ME}}};DOCS[key]=local;renderSummary();renderPeople();renderMonths();
  const after=day(p,m,d);note('Saving…',true);
- enqueue(key,async()=>{try{const r=await call({action:'saveDay',key,dd,patch,by:ME,personName:p.name,dayLabel:`${d} ${MN[m].slice(0,3)} 2027`,from:ST[before.s],to:ST[after.s],pending:after.v>0?'+1':after.v<0?'-1':'0'});if(!r.ok)throw r;note('All changes saved',true)}catch(e){if(e&&e.err==='pin'){logout('Your PIN has changed. Please enter the new PIN.');return}banner('Could not save just now. Please check your internet and try again.');note('Not saved',false)}})};
+ enqueue(key,async()=>{try{const r=await call({action:'saveDay',key,dd,patch,by:ME,personName:p.name,dayLabel:`${d} ${MN[m].slice(0,3)} 2027`,from:ST[before.s],to:ST[after.s],pending:fvx(after.v)});if(!r.ok)throw r;note('All changes saved',true)}catch(e){if(e&&e.err==='pin'){logout('Your PIN has changed. Please enter the new PIN.');return}banner('Could not save just now. Please check your internet and try again.');note('Not saved',false)}})};
 const saveCfg=()=>{renderAll();if(!isAdmin)return;enqueue('cfg',async()=>{try{const r=await call({action:'saveCfg',open:CFG.open,hol:hol()});if(!r.ok)throw r;note('Settings saved',true)}catch(e){banner('Settings could not be saved.')}})};
 
 /* ---------- clickable details ---------- */
-const CRIT={e:['+1 days (earned)',x=>x.v>0],t:['−1 days (taken)',x=>x.v<0],al:['Annual leave days',x=>x.s==='A'],sk:['Sick days',x=>x.s==='S'],on:['Onsite days',x=>x.s==='N'||x.s==='F']};
+const CRIT={e:['+1 days (earned)',x=>x.v>0],t:['−1 days (taken)',x=>x.v<0],al:['Annual leave days',x=>x.s==='A'],sk:['Sick days',x=>x.s==='S'],on:['Onsite days',x=>x.s==='N'||x.s==='F'||x.s==='OST']};
 const ck=(k,pid,n)=>n?`<button class="ck" data-dt="${k}" data-p="${pid}">${n}</button>`:n;
 const listDays=(p,k)=>{const out=[];for(let m=0;m<12;m++)for(let d=1;d<=dim(m);d++){const x=day(p,m,d);if(CRIT[k][1](x))out.push({p,m,d,x,o:defStatus(p,m,d)})}return out};
 const fmtD=(m,d)=>`${d} ${MN[m].slice(0,3)} 2027`;
 let dState={k:'e',pid:'all'};const openDetail=(k,pid)=>{dState={k,pid};const ps=pid==='all'?TEAM:[TEAM.find(p=>p.id===pid)];const rows=ps.flatMap(p=>listDays(p,k));
  $('dT').textContent=`${CRIT[k][0]} · ${pid==='all'?'Whole team':ps[0].name} · ${rows.length}`;
- $('dB').innerHTML=rows.length?`<table><thead><tr>${pid==='all'?'<th>Name</th>':''}<th>Date</th><th>Day</th><th>Original</th><th>Status</th><th>Pending</th><th>Note</th></tr></thead><tbody>${rows.map(r=>`<tr class="go" data-gp="${r.p.id}" data-gm="${r.m}" data-gd="${r.d}">${pid==='all'?`<td>${esc(r.p.name)}</td>`:''}<td style="white-space:nowrap">${fmtD(r.m,r.d)}</td><td>${DN[new Date(2027,r.m,r.d).getDay()]}</td><td>${ST[r.o]}</td><td><span class="tag ${r.x.s}">${ST[r.x.s]}</span></td><td class="${r.x.v>0?'pos':r.x.v<0?'neg':''}">${r.x.v>0?'+1':r.x.v<0?'−1':'0'}</td><td>${esc(r.x.n)}</td></tr>`).join('')}</tbody></table><p style="color:var(--mut);font-size:12px">Tap a row to open that day in the calendar.</p>`:'<p style="color:var(--mut)">No days yet.</p>';
+ $('dB').innerHTML=rows.length?`<table><thead><tr>${pid==='all'?'<th>Name</th>':''}<th>Date</th><th>Day</th><th>Original</th><th>Status</th><th>Pending</th><th>Note</th></tr></thead><tbody>${rows.map(r=>`<tr class="go" data-gp="${r.p.id}" data-gm="${r.m}" data-gd="${r.d}">${pid==='all'?`<td>${esc(r.p.name)}</td>`:''}<td style="white-space:nowrap">${fmtD(r.m,r.d)}</td><td>${DN[new Date(2027,r.m,r.d).getDay()]}</td><td>${ST[r.o]}</td><td><span class="tag ${r.x.s}">${ST[r.x.s]}</span></td><td class="${r.x.v>0?'pos':r.x.v<0?'neg':''}">${fv(r.x.v)}</td><td>${esc(r.x.n)}</td></tr>`).join('')}</tbody></table><p style="color:var(--mut);font-size:12px">Tap a row to open that day in the calendar.</p>`:'<p style="color:var(--mut)">No days yet.</p>';
  $('dlg').showModal()};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-dt]');if(b&&!b.closest('#dlg')){openDetail(b.dataset.dt,b.dataset.p)}});
 $('dX').addEventListener('click',()=>$('dlg').close());
@@ -401,12 +412,13 @@ const changes=ps=>{const out=[];ps.forEach(p=>{for(let m=0;m<12;m++)for(let d=1;
 const CHH=['Name','Division','Date','Day','Original','Status','Pending','Note'];
 const fullYear=p=>{const out=[];for(let m=0;m<12;m++)for(let d=1;d<=dim(m);d++){const x=day(p,m,d);out.push([fmtD(m,d),DN[new Date(2027,m,d).getDay()],ST[defStatus(p,m,d)],ST[x.s],x.v,x.n,hol()[iso(m,d)]||''])}return out};
 const satRows=()=>{const out=[];[...selSat].sort((a,b)=>a-b).forEach(i=>{const[m,d]=sats[i];TEAM.filter(p=>emp(p,m,d)).forEach(p=>{const o=defStatus(p,m,d),x=day(p,m,d);out.push([`Sat ${fmtD(m,d)}`,p.div,p.name,isWork(o)?'Working':'OFF',x.s!==o?ST[x.s]:''])})});return out};
-const teamGrid=(m,f)=>{const ps=TEAM.filter(p=>(!f||p.div===f)&&empM(p,m));const head=['Name',...Array.from({length:dim(m)},(_,i)=>`${DN[new Date(2027,m,i+1).getDay()].slice(0,2)} ${i+1}`)];const body=[];let last='';ps.forEach(p=>{if(p.div!==last){last=p.div;body.push({div:p.div})}const r=[p.name],c=[''];for(let d=1;d<=dim(m);d++){const x=day(p,m,d);r.push((SH[x.s]||'')+(x.v>0&&!SH[x.s]?'+1':''));c.push(x.s)}body.push({r,c})});return{head,body}};
+const teamGrid=(m,f)=>{const ps=TEAM.filter(p=>(!f||p.div===f)&&empM(p,m));const head=['Name',...Array.from({length:dim(m)},(_,i)=>`${DN[new Date(2027,m,i+1).getDay()].slice(0,2)} ${i+1}`)];const body=[];let last='';ps.forEach(p=>{if(p.div!==last){last=p.div;body.push({div:p.div})}const r=[p.name],c=[''];for(let d=1;d<=dim(m);d++){const x=day(p,m,d);r.push((SH[x.s]||'')+(x.v&&!/[+−]/.test(SH[x.s]||'')&&!SH[x.s]?fvx(x.v):''));c.push(x.s)}body.push({r,c})});return{head,body}};
 const saveFile=async(name,data)=>{const b=data instanceof Blob?data:new Blob([data]);const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Downloaded: '+name)};
-const HEX={W:'F3FFD9',N:'DFF3FF',E:'CE00FF',F:'1565FF',O:'ECECEA',A:'F1D4FF',S:'FFE0D4',P:'BAFF00',H:'283338',X:'D9D9D9'};
+const HEX={W:'F3FFD9',N:'DFF3FF',OST:'C9E8FF',WFH:'EEF7DC',E:'CE00FF',F:'1565FF',PNH:'E9A6FF',ODP:'9FC2FF',O:'ECECEA',A:'F1D4FF',S:'FFE0D4',UL:'F7E8FF',EL:'F7E8FF',MAL:'F7E8FF',PAL:'F7E8FF',SPL:'F7E8FF',CPL:'F7E8FF',AB:'5D6468',P:'BAFF00',PLH:'DFFF99',PLA:'D7FF66',PLP:'D7FF66',PLAP:'D7FF66',H:'283338',X:'D9D9D9'};
+const DARKK=new Set(['E','F','H','AB']);
 const LBL2K={};Object.entries(ST).forEach(([k,v])=>LBL2K[v]=k);LBL2K['Working']='W';LBL2K['OFF']='O';
-const KEY=[['W','Working office (no pending)','blank','0'],['N','Working onsite (no pending)','ON','0'],['E','Working office (pending)','+1','+1'],['F','Working onsite (pending)','+1','+1'],['O','OFF','blank','0'],['H','Public holiday','PH','0'],['A','Annual leave','AL','0'],['S','Sick','SL','0'],['P','Pending OFF','−1','−1'],['X','Not with the team (before start or after last working day)','blank','0']];
-const fillOf=k=>({fill:{patternType:'solid',fgColor:{rgb:HEX[k]}},font:{name:'Arial',sz:10,color:{rgb:(k==='E'||k==='F'||k==='H')?'FFFFFF':'0B0B0B'},bold:k==='E'||k==='F'||k==='P'},alignment:{vertical:'center'},border:{top:{style:'thin',color:{rgb:'DDDDDD'}},bottom:{style:'thin',color:{rgb:'DDDDDD'}},left:{style:'thin',color:{rgb:'DDDDDD'}},right:{style:'thin',color:{rgb:'DDDDDD'}}}});
+const KEY=[['W','Working office (no pending)','blank','0'],['N','Working onsite (no pending)','ON','0'],['E','Working office (pending)','+1','+1'],['F','Working onsite (pending)','+1','+1'],['O','OFF','blank','0'],['H','Public holiday','PH','0'],['A','Annual leave','AL','0'],['S','Sick','SL','0'],['OST','Onsite – travel','OST','0'],['WFH','Work from home','WFH','0'],['PNH','Worked half day (pending ½)','+½','+0.5'],['ODP','Worked OFF day – paid on site','OD','0'],['UL','Unpaid leave','UL','0'],['EL','Emergency leave','EL','0'],['MAL','Maternity leave','MAL','0'],['PAL','Paternity leave','PAL','0'],['SPL','Special leave','SPL','0'],['CPL','Compassion leave','CPL','0'],['AB','Absent','AB','0'],['P','Pending OFF','−1','−1'],['PLH','Pending OFF – half day','−½','−0.5'],['PLA','Advance pending OFF','PLA','−1'],['PLP','Pending OFF – paid on site','POS','−1'],['PLAP','Advance pending OFF – paid on site','APS','−1'],['X','Not with the team (before start or after last working day)','blank','0']];
+const fillOf=k=>({fill:{patternType:'solid',fgColor:{rgb:HEX[k]}},font:{name:'Arial',sz:10,color:{rgb:DARKK.has(k)?'FFFFFF':'0B0B0B'},bold:k==='E'||k==='F'||k==='P'},alignment:{vertical:'center'},border:{top:{style:'thin',color:{rgb:'DDDDDD'}},bottom:{style:'thin',color:{rgb:'DDDDDD'}},left:{style:'thin',color:{rgb:'DDDDDD'}},right:{style:'thin',color:{rgb:'DDDDDD'}}}});
 const HDR={fill:{patternType:'solid',fgColor:{rgb:'0B0B0B'}},font:{name:'Arial',sz:10,bold:true,color:{rgb:'FFFFFF'}},alignment:{vertical:'center',wrapText:true}};
 const DIVS_={fill:{patternType:'solid',fgColor:{rgb:'0B0B0B'}},font:{name:'Arial',sz:10,bold:true,color:{rgb:'BAFF00'}}};
 const BASE={font:{name:'Arial',sz:10}};
@@ -423,10 +435,10 @@ const keySheet=()=>{const rows=[['Colour','Status','Code in month grids','Pendin
 const addKeyRows=(sh,startRow)=>{XLSX.utils.sheet_add_aoa(sh,[['Colour key'],...KEY.map(k=>['',`${k[1]}  (${k[2]})`])],{origin:{r:startRow,c:0}});sh.__keyRows=sh.__keyRows||{};KEY.forEach((k,i)=>sh.__keyRows[startRow+1+i]=k[0])};
 const wbOut=wb=>{if(!wb.SheetNames.includes('Colour key'))XLSX.utils.book_append_sheet(wb,keySheet(),'Colour key');wb.SheetNames.forEach(n=>paint(wb.Sheets[n]));return new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array',cellStyles:true})])};
 const ws=(h,rows,w)=>{const s=XLSX.utils.aoa_to_sheet([h,...rows]);s['!cols']=(w||h.map(()=>14)).map(x=>({wch:x}));s['!autofilter']={ref:XLSX.utils.encode_range({s:{r:0,c:0},e:{r:rows.length,c:h.length-1}})};return s};
-const RGB={W:[243,255,217],N:[223,243,255],E:[206,0,255],F:[21,101,255],O:[236,236,234],A:[241,212,255],S:[255,224,212],P:[186,255,0],H:[40,51,56],X:[217,217,217]};
+const RGB={};Object.entries(HEX).forEach(([k,h])=>RGB[k]=[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)));
 const pdfDoc=async(orient)=>{await load(PJ);await load(PA);const{jsPDF}=window.jspdf;const doc=new jsPDF({orientation:orient||'portrait',unit:'mm',format:'a4'});return doc};
 const pdfHead=(doc,title,sub)=>{const W=doc.internal.pageSize.getWidth();doc.setFillColor(11,11,11);doc.rect(0,0,W,22,'F');doc.setFillColor(206,0,255);doc.roundedRect(10,5,12,12,2,2,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text('V',14.2,13);doc.setFontSize(14);doc.text(title,26,11);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(200);doc.text(sub||`Vibes Project Delivery · Samir@vibes.ae · exported ${stamp()}`,26,17);doc.setTextColor(0);return 28};
-const colorCell=c=>{if(c.section!=='body')return;const k=LBL2K[typeof c.cell.raw==='string'?c.cell.raw:''];if(k&&RGB[k]){c.cell.styles.fillColor=RGB[k];if(k==='E'||k==='F'||k==='H')c.cell.styles.textColor=255}};
+const colorCell=c=>{if(c.section!=='body')return;const k=LBL2K[typeof c.cell.raw==='string'?c.cell.raw:''];if(k&&RGB[k]){c.cell.styles.fillColor=RGB[k];if(DARKK.has(k))c.cell.styles.textColor=255}};
 const pdfLegend=(doc,y)=>{const W=doc.internal.pageSize.getWidth();let x=10;doc.setFont('helvetica','bold');doc.setFontSize(7.5);doc.text('Colour key:',x,y+3);x+=17;doc.setFont('helvetica','normal');
  KEY.forEach(k=>{const t=`${k[1]} (${k[2].replace('−','-')})`;const w=doc.getTextWidth(t)+9;if(x+w>W-10){x=27;y+=6}doc.setFillColor(...RGB[k[0]]);doc.setDrawColor(200);doc.rect(x,y,4,4,'FD');doc.setTextColor(0);doc.text(t,x+5.5,y+3.2);x+=w});return y+9};
 const TB={didParseCell:colorCell,theme:'grid',styles:{font:'helvetica',fontSize:8,cellPadding:1.6,lineColor:[220,220,220]},headStyles:{fillColor:[11,11,11],textColor:255,fontStyle:'bold'},alternateRowStyles:{fillColor:[248,248,246]},margin:{left:10,right:10}};
@@ -436,7 +448,7 @@ const EXPORTS={
   for(let m=0;m<12;m++){XLSX.utils.book_append_sheet(wb,gridSheet(teamGrid(m,'')),MN[m].slice(0,3)+' schedule')}
   await saveFile(`Vibes_Team_Schedule_2027_Summary_${stamp()}.xlsx`,wbOut(wb))},
  'sum-pdf':async()=>{const doc=await pdfDoc();let y=pdfHead(doc,'Team Schedule 2027 · Summary');y=pdfLegend(doc,y);doc.autoTable({...TB,startY:y,head:[SUMH.map(h=>h.replace('−','-'))],body:sumRows(),columnStyles:{8:{fontStyle:'bold'}}});
-  const ch=changes(TEAM);doc.setFontSize(11);doc.setFont('helvetica','bold');let y2=doc.lastAutoTable.finalY+10;if(y2>260){doc.addPage();y2=20}doc.text(`Changes from the original and notes (${ch.length})`,10,y2);doc.autoTable({...TB,startY:y2+3,head:[CHH],body:ch.length?ch.map(r=>[...r.slice(0,6),r[6]>0?'+1':r[6]<0?'-1':'0',r[7]]):[['No changes yet','','','','','','','']],columnStyles:{7:{cellWidth:45}}});
+  const ch=changes(TEAM);doc.setFontSize(11);doc.setFont('helvetica','bold');let y2=doc.lastAutoTable.finalY+10;if(y2>260){doc.addPage();y2=20}doc.text(`Changes from the original and notes (${ch.length})`,10,y2);doc.autoTable({...TB,startY:y2+3,head:[CHH],body:ch.length?ch.map(r=>[...r.slice(0,6),fvx(r[6]),r[7]]):[['No changes yet','','','','','','','']],columnStyles:{7:{cellWidth:45}}});
   await saveFile(`Vibes_Team_Schedule_2027_Summary_${stamp()}.pdf`,doc.output('blob'))},
  'per-xlsx':async()=>{await load(XL);const p=P(),s=stats(p);const wb=XLSX.utils.book_new();
   const info=XLSX.utils.aoa_to_sheet([['Name',p.name],['Staff ID',p.sid||''],['Position',p.pos||''],['Type',p.type||''],['Division',p.div],['Saturday',p.g==='S'?'Every Sat':'Group '+p.g],['B/F 2026',s.bf],['+ Earned',s.e],['− Taken',s.t],['Pending balance',s.bal],['AL days',s.al],['Sick days',s.sk],['Onsite days',s.on],['Exported',stamp()]]);info['!cols']=[{wch:18},{wch:26}];info.__hdr=-1;XLSX.utils.book_append_sheet(wb,info,'Summary');
@@ -458,19 +470,99 @@ const EXPORTS={
  'team-pdf':async()=>{const m=+$('tMon').value,f=$('tDiv').value,g=teamGrid(m,f);const doc=await pdfDoc('landscape');let y=pdfHead(doc,`Team month view · ${MN[m]} 2027${f?' · '+f:''}`);y=pdfLegend(doc,y);
   const body=g.body.map(b=>b.div?[{content:b.div,colSpan:g.head.length,styles:{fillColor:[11,11,11],textColor:[186,255,0],fontStyle:'bold'}}]:b.r);const codes=g.body.map(b=>b.div?null:b.c);
   doc.autoTable({...TB,startY:y,head:[g.head.map(h=>h.replace(' ','\n'))],body,styles:{...TB.styles,fontSize:6.5,halign:'center',cellPadding:1},columnStyles:{0:{halign:'left',cellWidth:34,fontSize:7.5}},
-   didParseCell:c=>{if(c.section!=='body'||c.column.index===0)return;const cc=codes[c.row.index];if(!cc)return;const k=cc[c.column.index];if(k&&RGB[k]){c.cell.styles.fillColor=RGB[k];if(k==='E'||k==='F'||k==='H')c.cell.styles.textColor=255}}});
+   didParseCell:c=>{if(c.section!=='body'||c.column.index===0)return;const cc=codes[c.row.index];if(!cc)return;const k=cc[c.column.index];if(k&&RGB[k]){c.cell.styles.fillColor=RGB[k];if(DARKK.has(k))c.cell.styles.textColor=255}}});
   await saveFile(`Vibes_Team_${MN[m]}_2027_${stamp()}.pdf`,doc.output('blob'))}
 };
+
+/* ---------- HR attendance sheet (VE/HR/FRM/026) ---------- */
+const JSZ='https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js',TPL='hr-attendance-template.xlsx?v=1';
+const attCode=(p,m,d)=>{if(!emp(p,m,d))return'';return HRC[day(p,m,d).s]||''};
+const attSection=p=>p.div==='Finance'?'':p.div==='Director'?'Project Delivery':'Project Delivery - '+p.div;
+const attHOS=p=>p.div==='Finance'?'':'Samir Haidar';
+const myRec=()=>ROLE==='temp'?TEAM.find(p=>p.id===MYID):TEAM.find(p=>p.name===ME);
+const attAll=()=>isAdmin||ROLE==='hr';
+const attOpts=()=>{const m=+$('aMon').value,inM=p=>empM(p,m);const o=[];
+ if(attAll()){o.push(['team','Full team (all divisions, without Finance)']);DIVS.forEach(dv=>{const ps=TEAM.filter(p=>p.div===dv&&inM(p));if(ps.length)o.push(['div:'+dv,`${dv} · whole division (${ps.length})`])});DIVS.forEach(dv=>TEAM.filter(p=>p.div===dv&&inM(p)).forEach(p=>o.push(['p:'+p.id,`${p.name} · ${dv}`])))}
+ else{const me=myRec();if(me){const ps=TEAM.filter(p=>p.div===me.div&&inM(p));o.push(['p:'+me.id,`Me · ${me.name}`]);o.push(['div:'+me.div,`${me.div} · whole division (${ps.length})`]);ps.filter(p=>p.id!==me.id).forEach(p=>o.push(['p:'+p.id,`${p.name} · ${p.div}`]))}}
+ return o};
+const renderAtt=()=>{if(!$('aWho'))return;const keep=$('aWho').value;const o=attOpts();$('aWho').innerHTML=o.map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join('');if(o.some(x=>x[0]===keep))$('aWho').value=keep;attPreview()};
+const attPeople=()=>{const m=+$('aMon').value,v=$('aWho').value||'',inM=p=>empM(p,m);if(v==='team')return TEAM.filter(p=>p.div!=='Finance'&&inM(p));if(v.startsWith('div:'))return TEAM.filter(p=>p.div===v.slice(4)&&inM(p));const p=TEAM.find(x=>x.id===v.slice(2));return p?[p]:[]};
+const attLabel=()=>{const v=$('aWho').value||'';if(v==='team')return'Full_Team';if(v.startsWith('div:'))return v.slice(4).replace(/\s+/g,'_');const p=TEAM.find(x=>x.id===v.slice(2));return p?p.name.replace(/\s+/g,'_'):'Sheet'};
+const attPreview=()=>{const ps=attPeople(),m=+$('aMon').value;$('aInfo').textContent=ps.length?`${ps.length} ${ps.length===1?'sheet':'sheets'} for ${MN[m]} 2027: ${ps.map(p=>p.name).join(', ')}`:'Nobody to export for this month.';
+ const p=ps[0];if(!p){$('aPrev').innerHTML='';return}let h=`<thead><tr><th>${esc(p.name)}</th>`;for(let d=1;d<=dim(m);d++){const w=new Date(2027,m,d).getDay();h+=`<th class="${w===0||w===6?'sat':''}">${DN[w][0]}<br>${d}</th>`}h+='</tr></thead><tbody><tr><td class="n">HR code</td>';for(let d=1;d<=dim(m);d++){const w=new Date(2027,m,d).getDay();h+=`<td class="c ac${w===0||w===6?' we':''}">${attCode(p,m,d)}</td>`}$('aPrev').innerHTML=h+'</tr></tbody>'};
+const COL=n=>String.fromCharCode(67+n);// 0->C
+const xmlEsc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const DAYSS={0:10,1:11,2:12,3:13,4:14,5:8,6:9};
+const serial=d=>Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(1899,11,30))/864e5);
+const setC=(x,ref,o)=>{const re=new RegExp(`<c r="${ref}"(?=[ >/])([^>]*?)(?:/>|>[\\s\\S]*?</c>)`);const m=x.match(re);if(!m)return x;let a=m[1].replace(/\s+t="[^"]*"/,'').replace(/\s+vm="[^"]*"/,'');if(o.s!=null)a=a.replace(/\s+s="\d+"/,'')+` s="${o.s}"`;let c;
+ if(o.ss!=null)c=`<c r="${ref}"${a} t="s"><v>${o.ss}</v></c>`;else if(o.v===undefined||o.v===''||o.v===null)c=`<c r="${ref}"${a}/>`;else if(o.n)c=`<c r="${ref}"${a}><v>${o.v}</v></c>`;else c=`<c r="${ref}"${a} t="inlineStr"><is><t xml:space="preserve">${xmlEsc(o.v)}</t></is></c>`;return x.replace(re,c)};
+const styleOf=(x,ref)=>{const m=x.match(new RegExp(`<c r="${ref}"(?=[ >/])[^>]*?\\ss="(\\d+)"`));return m?+m[1]:null};
+const fillSheet=(x,p,m,first,SW)=>{x=setC(x,'K2',{v:`${MN[m].toUpperCase()} 2027`});
+ x=setC(x,'C4',{v:p.name});x=setC(x,'G4',{v:p.pos||''});x=setC(x,'K4',{v:p.sid||''});x=setC(x,'O4',{v:attSection(p)});x=setC(x,'R4',{v:serial(new Date()),n:1});x=setC(x,'D12',{v:attHOS(p)});
+ const put=(row,dRow,aRow,d0,n)=>{for(let i=0;i<n;i++){const d=d0+i,col=COL(i),ok=d<=dim(m);const w=ok?new Date(2027,m,d).getDay():-1,we=w===0||w===6;
+   x=setC(x,col+row,ok?{v:d,n:1}:{v:''});x=setC(x,col+dRow,ok?{ss:DAYSS[w]}:{v:''});
+   const s0=styleOf(x,col+aRow),s=s0==null?null:(we?(SW.g[s0]??s0):(SW.p[s0]??s0));x=setC(x,col+aRow,{v:ok?attCode(p,m,d):'',s})}};
+ put(5,6,7,1,16);put(8,9,10,17,15);
+ x=x.replace(/tabSelected="1"\s*/,'').replace('<sheetView ',`<sheetView ${first?'tabSelected="1" ':''}`).replace(/topLeftCell="[^"]*"/,'topLeftCell="A1"').replace(/<selection [^>]*\/>/,'<selection activeCell="C7" sqref="C7"/>');return x};
+const attWorkbook=async(ps,m)=>{await load(JSZ);const r=await fetch(TPL,{cache:'no-cache'});if(!r.ok)throw new Error('tpl');const z=await JSZip.loadAsync(await r.arrayBuffer());
+ const s1=await z.file('xl/worksheets/sheet1.xml').async('string');let st=await z.file('xl/styles.xml').async('string');
+ // grey (weekend) and plain versions of the attendance cell styles
+ const cx=st.slice(st.indexOf('<cellXfs'),st.indexOf('</cellXfs>'));const xfs=cx.match(/<xf [^>]*?(?:\/>|>[\s\S]*?<\/xf>)/g);const SW={g:{15:84,47:85},p:{84:15,85:47}};let add='',n=xfs.length;
+ [81,82,83].forEach(i=>{const g=xfs[i].replace(/fillId="\d+"/,'fillId="6"').replace('applyFont="1"','applyFont="1" applyFill="1"');add+=g;SW.g[i]=n;SW.p[n]=i;n++});
+ st=st.replace(/<cellXfs count="\d+">/,`<cellXfs count="${n}">`).replace('</cellXfs>',add+'</cellXfs>');z.file('xl/styles.xml',st);
+ const names=[];const nm=p=>{const full=p.name+(p.sid?` (${p.sid})`:'');let b=(full.length<=31?full:p.name).replace(/[\[\]:*?\/\\']/g,'').slice(0,31).trim(),k=b,i=2;while(names.includes(k)){k=b.slice(0,28)+' '+i++}names.push(k);return k};
+ let wb=await z.file('xl/workbook.xml').async('string'),rels=await z.file('xl/_rels/workbook.xml.rels').async('string'),ct=await z.file('[Content_Types].xml').async('string');
+ let sheets='',dn='',app='';ps.forEach((p,i)=>{const file=i===0?'sheet1.xml':`sheet${i+2}.xml`,rid=i===0?'rId1':`rIdA${i}`;z.file('xl/worksheets/'+file,fillSheet(s1,p,m,i===0,SW));const n=nm(p);
+  sheets+=`<sheet name="${xmlEsc(n)}" sheetId="${i===0?1:i+2}" r:id="${rid}"/>`;dn+=`<definedName name="_xlnm.Print_Area" localSheetId="${i}">'${xmlEsc(n)}'!$B$2:$R$26</definedName>`;
+  if(i>0){rels=rels.replace('</Relationships>',`<Relationship Id="${rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/${file}"/></Relationships>`);ct=ct.replace('</Types>',`<Override PartName="/xl/worksheets/${file}" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>`)}});
+ sheets+=`<sheet name="Abbreviation " sheetId="2" state="hidden" r:id="rId2"/>`;
+ wb=wb.replace(/<sheets>[\s\S]*?<\/sheets>/,`<sheets>${sheets}</sheets>`).replace(/<definedName name="_xlnm.Print_Area"[\s\S]*?<\/definedName>/,dn).replace(/<mc:AlternateContent[\s\S]*?<\/mc:AlternateContent>/,'').replace(/<bookViews>[\s\S]*?<\/bookViews>/,'<bookViews><workbookView xWindow="0" yWindow="0" windowWidth="23256" windowHeight="12456" activeTab="0"/></bookViews>');
+ z.file('xl/workbook.xml',wb);z.file('xl/_rels/workbook.xml.rels',rels);z.file('[Content_Types].xml',ct);
+ z.file('docProps/app.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties" xmlns:vt="http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes"><Application>Microsoft Excel</Application></Properties>');
+ return z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',compression:'DEFLATE'})};
+// PDF: same layout as HR's form, drawn on A4 landscape
+let LOGO=null;const attLogo=async()=>{if(LOGO)return LOGO;try{await load(JSZ);const z=await JSZip.loadAsync(await (await fetch(TPL,{cache:'no-cache'})).arrayBuffer());LOGO='data:image/png;base64,'+await z.file('xl/media/image1.png').async('base64')}catch(e){LOGO=''}return LOGO};
+const HRCOL=c=>{if(!c)return null;if(c==='UL')return['83CBEB','0E2841'];if(c==='EL')return['F2AA84','9C0006'];if(c.includes('PL'))return['FFEB9C','9C5700'];if(c.includes('A'))return['FFC7CE','9C0006'];if(c.includes('OS'))return['46B1E1','000000'];if(c.includes('WFH'))return['F2CFEE','000000'];if(c.includes('SL'))return['FFFFCC','006100'];if(c.includes('P'))return['8ED973','000000'];return null};
+const LEG=[[1,'P','Present (office)'],[6,'PAL','Paternity Leave'],[11,'OS','On Site'],[16,'PL-H','Pending Leave – Half Day'],[21,'AB','Absent'],[2,'AL','Annual Leave'],[7,'SPL','Special Leave'],[12,'OST','On Site (Travel)'],[17,'PL-POS','Pending Leave (Paid on Site)'],[22,'PH','Public Holiday'],[3,'SL','Sick Leave'],[8,'CPL','Compassion Leave'],[13,'PN','Pending Day'],[18,'PL-A','Advance Pending Leave'],null,[4,'UL','Unpaid Leave'],[9,'EL','Emergency Leave'],[14,'PN-H','Pending Day – Half Day'],[19,'PL-APOS','Advance Pending Leave (Paid on Site)'],null,[5,'MAL','Maternity Leave'],[10,'WFH','Work from Home'],[15,'PL','Pending Leave'],[20,'OD-POS','Employee Off Day – Paid on Site'],null];
+const NOTES=['• HR will update the monthly calendar and issue the attendance sheet for each month.','• Employees shall fill up the attendance sheet and submit to HOS on the 20th day of the month.','• HOS will verify the attendance and leaves and submit to HR on the 21st day of the month.','• HR will verify all the data on the submitted Attendance Sheet.'];
+const attPdfPage=(doc,p,m,logo)=>{const hx=h=>[0,2,4].map(i=>parseInt(h.slice(i,i+2),16));const X0=10,W=277,cw=[18.44,...Array(16).fill(20.78)],k=W/cw.reduce((a,b)=>a+b,0),xs=[X0];cw.forEach(w=>xs.push(xs[xs.length-1]+w*k));
+ const rh=[19.95,25.05,45,30,30,49.95,30,30,49.95,30,60,30,60,30,30,45,45,45,45,45,30,25.05,25.05,25.05,25.05],kh=178/rh.reduce((a,b)=>a+b,0),ys=[12];rh.forEach(h=>ys.push(ys[ys.length-1]+h*kh));
+ const Y=r=>ys[r-2],Hh=(r1,r2)=>ys[r2-1]-ys[r1-2],Xc=c=>xs[c],Wc=(c1,c2)=>xs[c2+1]-xs[c1];// c: 0=B,1=C..16=R
+ const box=(c1,r1,c2,r2,o={})=>{const x=Xc(c1),y=Y(r1),w=Wc(c1,c2),h=Hh(r1,r2);if(o.fill){doc.setFillColor(...hx(o.fill));doc.rect(x,y,w,h,'F')}doc.setDrawColor(o.line?140:200);doc.setLineWidth(o.line?0.35:0.2);if(o.border!==false)doc.rect(x,y,w,h);
+  if(o.t!=null&&o.t!==''){doc.setFont('helvetica',o.b?'bold':'normal');doc.setFontSize(o.fs||7);doc.setTextColor(...hx(o.col||'000000'));const lines=doc.splitTextToSize(String(o.t),w-2.4);const lh=(o.fs||7)*0.42;const ty=y+h/2-((lines.length-1)*lh)/2+(o.fs||7)*0.13;const al=o.al||'center';doc.text(lines,al==='left'?x+1.4:al==='right'?x+w-1.4:x+w/2,ty,{align:al})}};
+ // title band
+ box(0,2,16,3,{fill:'632B8D',border:false});if(logo){try{doc.addImage(logo,'PNG',Xc(0)+2,Y(2)+1.2,Wc(0,1)*0.62,Hh(2,3)-2.4,'vlogo','FAST')}catch(e){}}
+ box(2,2,16,3,{t:`MONTHLY ATTENDANCE SHEET FOR ${MN[m].toUpperCase()} 2027`,b:1,fs:10,col:'FFFFFF',border:false});
+ // header row
+ box(0,4,0,4,{t:'Employee Name:',b:1,al:'left'});box(1,4,3,4,{t:p.name,fs:7.5});box(4,4,4,4,{t:'Position:',b:1,al:'left'});box(5,4,7,4,{t:p.pos||'',fs:7.5});box(8,4,8,4,{t:'Staff ID:',b:1,al:'left'});box(9,4,11,4,{t:p.sid||'',fs:7.5});box(12,4,12,4,{t:'Section:',b:1,al:'left'});box(13,4,14,4,{t:attSection(p),fs:7});box(15,4,15,4,{t:'Date:',b:1,al:'left'});box(16,4,16,4,{t:new Date().toLocaleDateString('en-GB'),fs:7});
+ const blk=(r,d0,n)=>{box(0,r,0,r,{t:'Date',b:1,fill:'FEFBEA'});box(0,r+1,0,r+1,{t:'Day',b:1,fill:'FEFBEA'});box(0,r+2,0,r+2,{t:'Attendance',b:1,fs:6.3});
+  for(let i=0;i<16;i++){const d=d0+i,ok=i<n&&d<=dim(m),c=i+1;if(!ok){box(c,r,c,r+2,{border:false});continue}const w=new Date(2027,m,d).getDay(),we=w===0||w===6,code=attCode(p,m,d),hc=HRCOL(code);
+   box(c,r,c,r,{t:d,b:1,fill:'FEFBEA'});box(c,r+1,c,r+1,{t:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][w],fill:'FEFBEA',fs:6.5});box(c,r+2,c,r+2,{t:code,b:1,fs:8,fill:hc?hc[0]:we?'D1D1D1':null,col:hc?hc[1]:'000000'})}};
+ blk(5,1,16);blk(8,17,15);
+ box(0,11,16,11,{t:'APPROVAL',b:1,al:'left',fill:'F8E4F7'});box(0,12,1,12,{t:'HOS Name:',b:1,al:'left'});box(2,12,4,12,{t:attHOS(p),fs:7.5});box(5,12,5,12,{t:'Sign.:\n(insert image signature)',b:1,al:'left',fs:6});box(6,12,8,12,{});box(9,12,9,12,{t:'Date:',b:1,al:'left'});box(10,12,11,12,{});box(12,12,16,12,{});
+ box(0,13,16,13,{t:'VALIDATION',b:1,al:'left',fill:'F8E4F7'});box(0,14,1,14,{t:'HR Name:',b:1,al:'left'});box(2,14,4,14,{});box(5,14,5,14,{t:'Sign.:\n(insert image signature)',b:1,al:'left',fs:6});box(6,14,8,14,{});box(9,14,9,14,{t:'Date:',b:1,al:'left'});box(10,14,11,14,{});box(12,14,16,14,{});
+ box(0,15,14,15,{t:'LEGEND:',b:1,al:'left',fill:'632B8D',col:'FFFFFF'});
+ for(let g=0;g<5;g++){const c=g*3;box(c,16,c,16,{t:'Sl No.',b:1,fill:'F8E4F7',fs:6.5});box(c+1,16,c+1,16,{t:'Abbreviation',b:1,fill:'F8E4F7',fs:6.5});box(c+2,16,c+2,16,{t:'Description',b:1,fill:'F8E4F7',fs:6.5})}
+ for(let r=0;r<5;r++)for(let g=0;g<5;g++){const e=LEG[r*5+g];if(!e)continue;const c=g*3;box(c,17+r,c,17+r,{t:e[0],fs:6.5});box(c+1,17+r,c+1,17+r,{t:e[1],b:1,fs:6.5});box(c+2,17+r,c+2,17+r,{t:e[2],fs:6})}
+ box(0,22,16,22,{t:'Notes:',b:1,al:'left',fill:'F8E4F7'});NOTES.forEach((n,i)=>box(0,23+i,16,23+i,{t:n,al:'left',fs:6.5}));
+ doc.setDrawColor(60);doc.setLineWidth(0.5);doc.rect(Xc(0),Y(2),Wc(0,16),ys[ys.length-1]-Y(2));
+ doc.setFont('helvetica','normal');doc.setFontSize(6);doc.setTextColor(150);doc.text('VE/HR/FRM/026 - REV 5 - 22/04/2026',10,203)};
+const attPdf=async(ps,m)=>{await load(PJ);const{jsPDF}=window.jspdf;const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});const logo=await attLogo();ps.forEach((p,i)=>{if(i)doc.addPage();attPdfPage(doc,p,m,logo)});return doc.output('blob')};
+Object.assign(EXPORTS,{
+ 'att-xlsx':async()=>{const ps=attPeople(),m=+$('aMon').value;if(!ps.length){toast('Nobody to export for this month');return}await saveFile(`HR_Attendance_${MN[m]}_2027_${attLabel()}.xlsx`,await attWorkbook(ps,m))},
+ 'att-pdf':async()=>{const ps=attPeople(),m=+$('aMon').value;if(!ps.length){toast('Nobody to export for this month');return}await saveFile(`HR_Attendance_${MN[m]}_2027_${attLabel()}.pdf`,await attPdf(ps,m))}});
+$('aMon').innerHTML=MN.map((mn,i)=>`<option value="${i}" ${i===(TODAY?TODAY.m:0)?'selected':''}>${mn} 2027</option>`).join('');
+$('aMon').addEventListener('change',renderAtt);$('aWho').addEventListener('change',attPreview);
 
 const psOf=pid=>pid==='all'?TEAM:[TEAM.find(p=>p.id===pid)];
 const detRows=(k,ps)=>ps.flatMap(p=>listDays(p,k)).map(r=>[r.p.name,r.p.div,fmtD(r.m,r.d),DN[new Date(2027,r.m,r.d).getDay()],ST[r.o],ST[r.x.s],r.x.v,r.x.n]);
 const KN={e:'Earned',t:'Taken',al:'Annual_Leave',sk:'Sick',on:'Onsite'};
 const pdfTxt=t=>String(t).replace(/−/g,'-');
-const pvTxt=v=>v>0?'+1':v<0?'-1':'0';
+const pvTxt=v=>fvx(v);
 const whoName=pid=>pid==='all'?'Whole team':TEAM.find(p=>p.id===pid).name;
 const fnBase=pid=>(pid==='all'?'Vibes_Team':whoName(pid).replace(/\s+/g,'_'));
 const monRows=(p,m)=>{const out=[];for(let d=1;d<=dim(m);d++){const x=day(p,m,d);out.push([fmtD(m,d),DN[new Date(2027,m,d).getDay()],ST[defStatus(p,m,d)],ST[x.s],x.v,x.n,hol()[iso(m,d)]||''])}return out};
-const monTot=(p,m)=>{let e=0,t=0,al=0,sk=0,on=0;for(let d=1;d<=dim(m);d++){const x=day(p,m,d);if(x.v>0)e++;if(x.v<0)t++;if(x.s==='A')al++;if(x.s==='S')sk++;if(x.s==='N'||x.s==='F')on++}return{e,t,al,sk,on}};
+const monTot=(p,m)=>{let e=0,t=0,al=0,sk=0,on=0;for(let d=1;d<=dim(m);d++){const x=day(p,m,d);if(x.v>0)e+=x.v;if(x.v<0)t-=x.v;if(x.s==='A')al++;if(x.s==='S')sk++;if(x.s==='N'||x.s==='F'||x.s==='OST')on++}return{e,t,al,sk,on}};
 Object.assign(EXPORTS,{
  'mon-xlsx':async()=>{await load(XL);const p=P(),m=cur.m,t=monTot(p,m);const rows=monRows(p,m);const s=XLSX.utils.aoa_to_sheet([[`${p.name} · ${p.div} · ${MN[m]} 2027`],[],['Date','Day','Original','Status','Pending','Note','Holiday'],...rows,[],['Totals'],['+ Earned',t.e],['− Taken',t.t],['AL days',t.al],['Sick days',t.sk],['Onsite days',t.on]]);s['!cols']=[13,6,26,26,8,40,24].map(w=>({wch:w}));s.__hdr=2;const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,s,MN[m]);
   await saveFile(`${fnBase(p.id)}_${MN[m]}_2027_${stamp()}.xlsx`,wbOut(wb))},
@@ -504,7 +596,7 @@ const gate=v=>{$('gate').classList.toggle('show',!!v);['gPin','gSetup','gWho'].f
 const logout=msg=>{PIN='';MYID='';TEMPS=[];try{localStorage.removeItem('vts27_pin')}catch(e){}clearInterval(window._poll);gate('gPin');$('pinErr').textContent=msg||''};
 const showWho=()=>{$('whoami').innerHTML=ME?`${esc(ME)}${ROLE==='hr'?' (view only)':ROLE==='temp'?' (temporary staff)':''} <button id="chgMe">change</button>`:'';const b=$('chgMe');if(b)b.onclick=()=>{$('whoSel').value=ME;gate('gWho')}};
 const HRN=['Sreelatha Rajeev','Ahamad Rizy','Oussama Takieddine']; const fillWho=r=>{const tm=r==='admin'?TEAM.filter(current):r==='team'?TEAM.filter(p=>current(p)&&p.type!=='Temporary'&&p.id!=='samir'):[];const hr=(r==='admin'||r==='hr')?HRN:[];const tp=r==='temp'?TEMPS:[];$('whoSel').innerHTML='<option value="">Select your name</option>'+DIVS.map(dv=>{const ps=tm.filter(p=>p.div===dv);return ps.length?`<optgroup label="${dv}">`+ps.map(p=>`<option>${esc(p.name)}</option>`).join('')+'</optgroup>':''}).join('')+(tp.length?'<optgroup label="Temporary staff">'+tp.map(n=>`<option>${esc(n)}</option>`).join('')+'</optgroup>':'')+(hr.length?'<optgroup label="HR (view only)">'+hr.map(n=>`<option>${esc(n)}</option>`).join('')+'</optgroup>':'');return tm.map(p=>p.name).concat(hr,tp)}; fillWho('');
-$('whoBtn').onclick=async()=>{const v=$('whoSel').value;if(!v)return;ME=v;try{localStorage.setItem('vts27_me',ME)}catch(e){}showWho();gate('');if(ROLE==='temp'){await loadData(true)}};
+$('whoBtn').onclick=async()=>{const v=$('whoSel').value;if(!v)return;ME=v;try{localStorage.setItem('vts27_me',ME)}catch(e){}showWho();gate('');if(ROLE==='temp'){await loadData(true)}renderAtt()};
 const loadData=async(first)=>{try{const r=await call({action:'load'});if(!r.ok){if(r.err==='pin'){logout('Please enter the PIN.');return}if(r.err==='noaccess'){ME='';try{localStorage.removeItem('vts27_me')}catch(e){}logout('Your access to the schedule is turned off. Please contact Samir.');return}throw r}
   ROLE=r.role;isAdmin=ROLE==='admin';canWrite=ROLE!=='hr';$('tSet').hidden=!isAdmin;document.querySelector('#tabs [data-v=summary]').hidden=ROLE==='temp';
   if(r.needName){TEMPS=r.temps||[];return}
@@ -544,5 +636,7 @@ window.VTS={team:()=>TEAM,stats,loadData,cur,renderPerson,renderDays};
 .stt td.acc{white-space:nowrap}.stt td.acc input{width:auto;min-height:0}.stt .rm{min-height:32px;font-size:13px}
 .stadd{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;align-items:end}.stadd .nad{display:flex;flex-direction:column;font-size:12px;color:var(--mut)}
 .tag.tmp{background:light-dark(#dff3ff,#0d2633)}.tag.lft{background:light-dark(#ffe0d4,#4a2316)}
+.aform{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}.aform label{display:flex;flex-direction:column;font-size:13px;color:var(--mut);gap:4px}.aform select{min-width:220px}#aWho{min-width:320px}
+#aPrev td.ac{font-size:11px;font-weight:700;min-width:44px}#aPrev td.we{background:#d1d1d1;color:#0b0b0b}
 </style>
 </body></html>
