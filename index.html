@@ -62,7 +62,7 @@ header{background:#0b0b0b;color:#fff}
 .gbox .mark{margin-bottom:14px}.gbox h2{font-size:24px;margin-bottom:6px}.gbox p{color:var(--mut);margin:0 0 16px;font-size:14px}
 .gbox input,.gbox select{width:100%;margin-bottom:10px;font-size:18px;min-height:48px}.gbox button{width:100%;min-height:48px;background:var(--pu);border-color:var(--pu);color:#fff;font-size:16px}
 .gerr{color:var(--pu);font-size:14px;min-height:20px}
-.whoami{font-size:13px;color:#b9c0c4}.whoami button{background:transparent;border:0;color:var(--li);min-height:0;padding:0 4px;font-size:13px;text-decoration:underline}
+.whoami{font-size:13px;color:#b9c0c4}.whoami button{background:transparent;border:0;color:var(--li);min-height:0;padding:0 4px;font-size:13px;text-decoration:underline}.whoami .outb{border:1px solid #b9c0c4;border-radius:999px;padding:3px 10px;margin-left:6px;text-decoration:none;color:#fff}
 </style>
 <div class="gate" id="gate"><div class="gbox">
 <div class="mark">V</div>
@@ -488,8 +488,10 @@ const attOpts=()=>{const m=+$('aMon').value,inM=p=>empM(p,m);const o=[];
 const renderAtt=()=>{if(!$('aWho'))return;const keep=$('aWho').value;const o=attOpts();$('aWho').innerHTML=o.map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join('');if(o.some(x=>x[0]===keep))$('aWho').value=keep;attPreview()};
 const attPeople=()=>{const m=+$('aMon').value,v=$('aWho').value||'',inM=p=>empM(p,m);if(v==='team')return TEAM.filter(p=>p.div!=='Finance'&&inM(p));if(v.startsWith('div:'))return TEAM.filter(p=>p.div===v.slice(4)&&inM(p));const p=TEAM.find(x=>x.id===v.slice(2));return p?[p]:[]};
 const attLabel=()=>{const v=$('aWho').value||'';if(v==='team')return'Full_Team';if(v.startsWith('div:'))return v.slice(4).replace(/\s+/g,'_');const p=TEAM.find(x=>x.id===v.slice(2));return p?p.name.replace(/\s+/g,'_'):'Sheet'};
-const attPreview=()=>{const ps=attPeople(),m=+$('aMon').value;$('aInfo').textContent=ps.length?`${ps.length} ${ps.length===1?'sheet':'sheets'} for ${MN[m]} 2027: ${ps.map(p=>p.name).join(', ')}`:'Nobody to export for this month.';
- const p=ps[0];if(!p){$('aPrev').innerHTML='';return}let h=`<thead><tr><th>${esc(p.name)}</th>`;for(let d=1;d<=dim(m);d++){const w=new Date(2027,m,d).getDay();h+=`<th class="${w===0||w===6?'sat':''}">${DN[w][0]}<br>${d}</th>`}h+='</tr></thead><tbody><tr><td class="n">HR code</td>';for(let d=1;d<=dim(m);d++){const w=new Date(2027,m,d).getDay();h+=`<td class="c ac${w===0||w===6?' we':''}">${attCode(p,m,d)}</td>`}$('aPrev').innerHTML=h+'</tr></tbody>'};
+const attPreview=()=>{const ps=attPeople(),m=+$('aMon').value;$('aInfo').textContent=ps.length?`${ps.length} ${ps.length===1?'sheet':'sheets'} for ${MN[m]} 2027`:'Nobody to export for this month.';
+ if(!ps.length){$('aPrev').innerHTML='';return}const n=dim(m);let h='<thead><tr><th>Name</th>';for(let d=1;d<=n;d++){const w=new Date(2027,m,d).getDay();h+=`<th class="${w===0||w===6?'sat':''}">${DN[w][0]}<br>${d}</th>`}h+='</tr></thead><tbody>';
+ const multi=new Set(ps.map(p=>p.div)).size>1;let last='';ps.forEach(p=>{if(multi&&p.div!==last){last=p.div;h+=`<tr class="sep"><td colspan="${n+1}"><span class="dvl">${p.div}</span></td></tr>`}
+  h+=`<tr><td class="n">${esc(p.name)}</td>`;for(let d=1;d<=n;d++){const w=new Date(2027,m,d).getDay();h+=`<td class="c ac${w===0||w===6?' we':''}">${attCode(p,m,d)}</td>`}h+='</tr>'});$('aPrev').innerHTML=h+'</tbody>'};
 const COL=n=>String.fromCharCode(67+n);// 0->C
 const xmlEsc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const DAYSS={0:10,1:11,2:12,3:13,4:14,5:8,6:9};
@@ -594,7 +596,8 @@ document.querySelectorAll('.exp').forEach(x=>x.hidden=false);
 show(location.hash.slice(1)||'plan');renderAll();
 const gate=v=>{$('gate').classList.toggle('show',!!v);['gPin','gSetup','gWho'].forEach(id=>$(id).hidden=id!==v)};
 const logout=msg=>{PIN='';MYID='';TEMPS=[];try{localStorage.removeItem('vts27_pin')}catch(e){}clearInterval(window._poll);gate('gPin');$('pinErr').textContent=msg||''};
-const showWho=()=>{$('whoami').innerHTML=ME?`${esc(ME)}${ROLE==='hr'?' (view only)':ROLE==='temp'?' (temporary staff)':''} <button id="chgMe">change</button>`:'';const b=$('chgMe');if(b)b.onclick=()=>{$('whoSel').value=ME;gate('gWho')}};
+const showWho=()=>{$('whoami').innerHTML=ME?`${esc(ME)}${ROLE==='hr'?' (view only)':ROLE==='temp'?' (temporary staff)':''} <button id="chgMe">change</button> <button id="outBtn" class="outb">Log out</button>`:'';const b=$('chgMe');if(b)b.onclick=()=>{$('whoSel').value=ME;gate('gWho')};const o=$('outBtn');if(o)o.onclick=signOut};
+const signOut=()=>{ME='';try{localStorage.removeItem('vts27_me')}catch(e){}ROLE='';isAdmin=false;canWrite=false;DOCS={};SED=null;SDIRTY=false;$('tSet').hidden=true;try{pinReset()}catch(e){}if($('pinIn'))$('pinIn').value='';showWho();logout('You are logged out. Enter a PIN to sign in.')};
 const HRN=['Sreelatha Rajeev','Ahamad Rizy','Oussama Takieddine']; const fillWho=r=>{const tm=r==='admin'?TEAM.filter(current):r==='team'?TEAM.filter(p=>current(p)&&p.type!=='Temporary'&&p.id!=='samir'):[];const hr=(r==='admin'||r==='hr')?HRN:[];const tp=r==='temp'?TEMPS:[];$('whoSel').innerHTML='<option value="">Select your name</option>'+DIVS.map(dv=>{const ps=tm.filter(p=>p.div===dv);return ps.length?`<optgroup label="${dv}">`+ps.map(p=>`<option>${esc(p.name)}</option>`).join('')+'</optgroup>':''}).join('')+(tp.length?'<optgroup label="Temporary staff">'+tp.map(n=>`<option>${esc(n)}</option>`).join('')+'</optgroup>':'')+(hr.length?'<optgroup label="HR (view only)">'+hr.map(n=>`<option>${esc(n)}</option>`).join('')+'</optgroup>':'');return tm.map(p=>p.name).concat(hr,tp)}; fillWho('');
 $('whoBtn').onclick=async()=>{const v=$('whoSel').value;if(!v)return;ME=v;try{localStorage.setItem('vts27_me',ME)}catch(e){}showWho();gate('');if(ROLE==='temp'){await loadData(true)}renderAtt()};
 const loadData=async(first)=>{try{const r=await call({action:'load'});if(!r.ok){if(r.err==='pin'){logout('Please enter the PIN.');return}if(r.err==='noaccess'){ME='';try{localStorage.removeItem('vts27_me')}catch(e){}logout('Your access to the schedule is turned off. Please contact Samir.');return}throw r}
@@ -637,6 +640,6 @@ window.VTS={team:()=>TEAM,stats,loadData,cur,renderPerson,renderDays};
 .stadd{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;align-items:end}.stadd .nad{display:flex;flex-direction:column;font-size:12px;color:var(--mut)}
 .tag.tmp{background:light-dark(#dff3ff,#0d2633)}.tag.lft{background:light-dark(#ffe0d4,#4a2316)}
 .aform{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}.aform label{display:flex;flex-direction:column;font-size:13px;color:var(--mut);gap:4px}.aform select{min-width:220px}#aWho{min-width:320px}
-#aPrev td.ac{font-size:11px;font-weight:700;min-width:44px}#aPrev td.we{background:#d1d1d1;color:#0b0b0b}
+#aPrev td.ac{font-size:11px;font-weight:700;min-width:44px}#aPrev td.n{white-space:normal;min-width:190px;max-width:230px;line-height:1.25}#aPrev td.we{background:#d1d1d1;color:#0b0b0b}
 </style>
 </body></html>
