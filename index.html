@@ -284,7 +284,7 @@ $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)s
 window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
 
 /* legend */
-const legendHtml=Object.entries(ST).map(([k,v])=>`<span><i class="${k}"></i>${v}</span>`).join('')+'<span><i style="background:var(--pu);border-radius:50%;width:8px;height:8px"></i>+1 pending</span><span><i style="background:#0b0b0b;border-radius:50%;width:8px;height:8px"></i>−1 pending</span>';
+const legendHtml=Object.entries(ST).sort((a,b)=>a[1].localeCompare(b[1],'en',{sensitivity:'base'})).map(([k,v])=>`<span><i class="${k}"></i>${v}</span>`).join('')+'<span><i style="background:var(--pu);border-radius:50%;width:8px;height:8px"></i>+1 pending</span><span><i style="background:#0b0b0b;border-radius:50%;width:8px;height:8px"></i>−1 pending</span>';
 $('legend').innerHTML=legendHtml;$('legend2').innerHTML=legendHtml;$('legend3').innerHTML=legendHtml;
 
 /* summary */
@@ -315,7 +315,8 @@ $('people').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if
 $('pselm').addEventListener('change',e=>{cur.p=e.target.value;renderPerson()});
 const renderMonths=()=>{const p=P();$('months').innerHTML=MN.map((mn,m)=>{const first=new Date(2027,m,1).getDay();let cells=DN.map(d=>`<i class="h">${d[0]}</i>`).join('')+'<i></i>'.repeat(first);let pe=0;for(let d=1;d<=dim(m);d++){const x=day(p,m,d);pe+=x.v;cells+=`<i class="${x.s}${x.v>0?' pl1':x.v<0?' mi1':''}${TODAY&&TODAY.m===m&&TODAY.d===d?' tdy':''}" title="${d} ${mn}: ${ST[x.s]}${x.v?` (${fv(x.v)})`:''}">${d}</i>`}return`<button class="mon" data-m="${m}" aria-pressed="${m===cur.m}"><h3>${mn}<small class="${pe>0?'pos':pe<0?'neg':''}">${pe?(pe>0?'+':'')+pe:''}</small></h3><div class="mg">${cells}</div></button>`}).join('')};
 $('months').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b){cur.m=+b.dataset.m;renderMonths();renderDays();$('dayPanel').scrollIntoView({block:'start'})}});
-const optS=(s,o)=>{const ks=allowed(o);if(!ks.includes(s))ks.push(s);return ks.map(k=>`<option value="${k}" ${k===s?'selected':''}>${ST[k]}</option>`).join('')};
+const azS=(a,b)=>String(ST[a]||a).localeCompare(String(ST[b]||b),'en',{sensitivity:'base'});
+const optS=(s,o)=>{const ks=allowed(o).slice();if(!ks.includes(s))ks.push(s);ks.sort(azS);return ks.map(k=>`<option value="${k}" ${k===s?'selected':''}>${ST[k]}</option>`).join('')};
 const optV=v=>[[0,'0'],[1,'+1'],[-1,'−1']].map(([k,l])=>`<option value="${k}" ${k===v?'selected':''}>${l}</option>`).join('');
 const renderDays=()=>{const p=P(),m=cur.m;$('mTitle').textContent=`${MN[m]} 2027 · ${p.name}`;let h='';const dis0=canEdit(p)?'':'disabled';
  for(let d=1;d<=dim(m);d++){const dt=new Date(2027,m,d),w=dt.getDay(),x=day(p,m,d),hn=hol()[iso(m,d)],o=defStatus(p,m,d),dis=o==='X'?'disabled':dis0;
