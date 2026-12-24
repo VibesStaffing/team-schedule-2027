@@ -185,7 +185,7 @@ dialog{border:0;border-radius:18px;padding:0;width:min(720px,94vw);max-height:84
 .sat2 ul{margin:0;padding:0;list-style:none}.sat2 li{padding:4px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;font-size:14px}.sat2 li small{color:var(--mut)}
 </style>
 <main class="wrap" id="v-team" hidden>
-<section class="panel" style="margin-top:20px"><div class="ph"><h2>Team month view</h2><div style="display:flex;gap:6px;flex-wrap:wrap"><select id="tMon" aria-label="Month"></select><select id="tDiv" aria-label="Division"></select><span class="exp" hidden><button class="xb" data-x="team-xlsx">Excel</button><button class="xb" data-x="team-pdf">PDF</button></span></div></div>
+<section class="panel" style="margin-top:20px"><div class="ph"><h2>Team month view</h2><div style="display:flex;gap:6px;flex-wrap:wrap"><select id="tMon" aria-label="Month" data-noaz></select><select id="tDiv" aria-label="Division"></select><span class="exp" hidden><button class="xb" data-x="team-xlsx">Excel</button><button class="xb" data-x="team-pdf">PDF</button></span></div></div>
 <div class="legend" id="legend2"></div>
 <div class="scroll"><table class="tg" id="tg"></table></div></section>
 </main>
@@ -199,12 +199,12 @@ dialog{border:0;border-radius:18px;padding:0;width:min(720px,94vw);max-height:84
 <main class="wrap" id="v-att" hidden>
 <section class="panel" style="margin-top:20px"><div class="ph"><h2>HR attendance sheet</h2></div>
 <p style="color:var(--mut);font-size:14px;margin-top:0">HR's monthly attendance form (VE/HR/FRM/026), filled in from the schedule. Pick the month and who it is for, then download Excel or PDF. For a division or the full team you get one tab (Excel) or one page (PDF) per person. Days come from each person's calendar: office P, onsite OS, pending day PN, pending OFF PL, annual leave AL, sick SL, public holiday PH; OFF days stay empty. Saturdays and Sundays are greyed as in HR's form.</p>
-<div class="aform"><label>Month<select id="aMon"></select></label><label>Who<select id="aWho"></select></label><span class="exp" hidden><button class="xb" data-x="att-xlsx">Excel</button><button class="xb" data-x="att-pdf">PDF</button></span></div>
+<div class="aform"><label>Month<select id="aMon" data-noaz></select></label><label>Who<select id="aWho"></select></label><span class="exp" hidden><button class="xb" data-x="att-xlsx">Excel</button><button class="xb" data-x="att-pdf">PDF</button></span></div>
 <p id="aInfo" style="font-size:14px;margin:12px 0 8px"></p>
 <div class="scroll"><table class="tg" id="aPrev"></table></div></section>
 </main>
 <main class="wrap" id="v-plan">
-<section class="panel" style="margin-top:20px"><div class="ph"><h2>Original schedule</h2><div style="display:flex;gap:6px;flex-wrap:wrap"><select id="pMon" aria-label="Month"></select><select id="pDiv" aria-label="Division"></select></div></div>
+<section class="panel" style="margin-top:20px"><div class="ph"><h2>Original schedule</h2><div style="display:flex;gap:6px;flex-wrap:wrap"><select id="pMon" aria-label="Month" data-noaz></select><select id="pDiv" aria-label="Division"></select></div></div>
 <div class="legend" id="legend3"></div>
 <div class="scroll"><table class="tg" id="pg"></table></div></section>
 </main>
@@ -638,6 +638,22 @@ $('pinChange').addEventListener('submit',async e=>{e.preventDefault();const t=$(
 window.VTS={team:()=>TEAM,stats,loadData,cur,renderPerson,renderDays};
 (async()=>{if(PIN){start();return}try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'status'})}).then(x=>x.json());gate(r.setup?'gSetup':'gPin')}catch(e){gate('gPin');$('pinErr').textContent='No connection right now.'}})();
 }
+
+/* every dropdown A to Z (placeholders/"All…" stay first, "Other" last; months keep calendar order) */
+(function(){const C=new Intl.Collator('en',{sensitivity:'base',numeric:true});
+ const first=o=>{const v=o.value,t=o.textContent.trim();return v===''||v==='ALL'||/^(All|Select|Choose)\b/i.test(t)||/^Full team\b/.test(t)||/^Me · /.test(t)};
+ const pin=o=>first(o)||o.value.startsWith('div:');
+ const last=o=>/^Other\b/i.test(o.textContent.trim())||o.value==='__o';
+ const sortKids=(par,kids)=>{const top=kids.filter(pin),end=kids.filter(o=>!pin(o)&&last(o)),mid=kids.filter(o=>!pin(o)&&!last(o));
+  top.sort((a,b)=>(first(a)?0:1)-(first(b)?0:1)||(!first(a)&&!first(b)?C.compare(a.textContent,b.textContent):0));
+  mid.sort((a,b)=>C.compare(a.textContent.trim(),b.textContent.trim()));[...top,...mid,...end].forEach(o=>par.appendChild(o))};
+ const az=s=>{if(s.hasAttribute('data-noaz'))return;const key=s.innerHTML;if(s._az===key)return;const v=s.value,i=s.selectedIndex;
+  const kids=[...s.children];const groups=kids.filter(k=>k.tagName==='OPTGROUP');
+  if(groups.length){const loose=kids.filter(k=>k.tagName==='OPTION');groups.forEach(g=>sortKids(g,[...g.children]));const gl=groups.filter(g=>!/Temporary|HR|view only/i.test(g.label)),gr=groups.filter(g=>/Temporary|HR|view only/i.test(g.label));gl.sort((a,b)=>C.compare(a.label,b.label));sortKids(s,loose);[...gl,...gr].forEach(g=>s.appendChild(g))}
+  else sortKids(s,kids);
+  if(i>=0)s.value=v;s._az=s.innerHTML};
+ const run=()=>document.querySelectorAll('select').forEach(az);let q=0;
+ new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;run()})}).observe(document.body,{childList:true,subtree:true});run()})();
 </script>
 <style>
 /* Frozen names column when scrolling sideways */
