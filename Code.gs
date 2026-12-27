@@ -84,7 +84,7 @@ function online_(P) {
   names.forEach(n => { seen[n] = Number(all['ls_' + n]) || 0; const v = got['p_' + n]; if (v) { try { const o = JSON.parse(v); if (now - o.t < 70000) { o.name = n; on.push(o); } seen[n] = Math.max(seen[n], o.t); } catch (e) {} } });
   return { online: on, seen: seen, now: now };
 }
-function doPost(e) {
+function doPost0_(e) {
   let r; try { r = JSON.parse(e.postData.contents); } catch (x) { return out_({ ok: false, err: 'bad' }); }
   const P = PropertiesService.getScriptProperties();
   const team = P.getProperty('TEAM'), admin = P.getProperty('ADMIN'), hr = P.getProperty('HR'), tmp = P.getProperty('TMP');
@@ -168,3 +168,98 @@ function doPost(e) {
     return out_({ ok: false, err: 'action' });
   } finally { lock.releaseLock(); }
 }
+
+const ACT_SKIP_ = ['status', 'setup', 'login'];
+const ACT_READ_ = ['load', 'ping'];
+const ACT_TAB_ = r => String(r.tab || '').slice(0, 20);
+function actDesc_(r, j) {
+  if (r.action === 'saveDay') {
+    const p = r.patch || {}, parts = [];
+    if (r.from !== undefined || r.to !== undefined) parts.push((r.from || '–') + ' → ' + (r.to || '–'));
+    if (p.n !== undefined && String(p.n)) parts.push('note: ' + String(p.n).slice(0, 80));
+    return 'Changed day – ' + (r.personName || '') + ' ' + (r.dayLabel || '') + (parts.length ? ' (' + parts.join(', ') + ')' : '');
+  }
+  if (r.action === 'saveCfg') return r.hol ? 'Changed public holidays' : 'Changed settings';
+  if (r.action === 'saveStaff') return 'Staff list: ' + String(r.what || 'updated').slice(0, 200);
+  if (r.action === 'changePins') return 'Changed PINs';
+  if (r.action === 'import') return 'Imported schedule data';
+  return r.action;
+}
+
+// ===== Activity history (same in all Vibes apps) =====
+// One row per visit: who opened the app, when, how long, device, tabs used and what they changed.
+// Only the admin can read it (action 'activity').
+const AH_ = ['Visit ID', 'Name', 'Role', 'Date', 'Opened at', 'Last active', 'Minutes', 'Device', 'Tabs used', 'Changes', 'What changed'];
+function doPost(e) {
+  let r = null; try { r = JSON.parse(e.postData.contents); } catch (x) {}
+  if (r && r.action === 'activity') {
+    const P = PropertiesService.getScriptProperties(), a = P.getProperty('ADMIN');
+    if (!a || hash_(r.pin || '') !== a) { Utilities.sleep(800); return out_({ ok: false, err: 'admin' }); }
+    return out_({ ok: true, rows: actRead_(r) });
+  }
+  const res = doPost0_(e);
+  try { if (r) act_(r, JSON.parse(res.getContent())); } catch (x) {}
+  return res;
+}
+function actFind_(s, sid) {
+  const n = s.getLastRow(); if (n < 2) return -1;
+  const k = Math.min(n - 1, 400), v = s.getRange(n - k + 1, 1, k, 1).getValues();
+  for (let i = v.length - 1; i >= 0; i--) if (String(v[i][0]) === sid) return n - k + 1 + i;
+  return -1;
+}
+function act_(r, j) {
+  if (!j || !j.ok) return;
+  const by = String(r.by || '').slice(0, 60), sid = String(r.sid || '').replace(/[^a-zA-Z0-9]/g, '').slice(0, 40);
+  if (!by || !sid || ACT_SKIP_.indexOf(r.action) >= 0) return;
+  const change = ACT_READ_.indexOf(r.action) >= 0 ? '' : actDesc_(r, j);
+  const c = CacheService.getScriptCache(), key = 'a_' + sid, tz = 'Asia/Dubai', now = new Date(), t = now.getTime();
+  const s = sheet_('Activity log', AH_);
+  let st = null; try { st = JSON.parse(c.get(key) || 'null'); } catch (x) {}
+  if (st && String(s.getRange(st.row, 1).getValue()) !== sid) st = null;
+  if (!st) {
+    const row = actFind_(s, sid);
+    if (row > 0) {
+      const v = s.getRange(row, 1, 1, AH_.length).getValues()[0];
+      st = { row: row, t0: t - (Number(v[6]) || 0) * 60000, la: t, w: 0, role: String(v[2]), tabs: String(v[8] || '').split(', ').filter(String), ch: Number(v[9]) || 0, what: String(v[10] || '') };
+    } else {
+      const day = Utilities.formatDate(now, tz, 'yyyy-MM-dd'), hm = Utilities.formatDate(now, tz, 'HH:mm');
+      s.appendRow([sid, by, '', "'" + day, "'" + hm, "'" + hm, 0, String(r.dvt || r.dev || '').slice(0, 30), '', 0, '']);
+      const row2 = actFind_(s, sid);
+      st = { row: row2 > 0 ? row2 : s.getLastRow(), t0: t, la: t, w: 0, role: '', tabs: [], ch: 0, what: '' };
+    }
+  }
+  let dirty = !st.w;
+  if (j.role && st.role !== j.role) { st.role = j.role; dirty = true; }
+  const tab = ACT_TAB_(r);
+  if (tab && st.tabs.indexOf(tab) < 0) { st.tabs.push(tab); dirty = true; }
+  if (!r.away) st.la = t;
+  if (change) {
+    st.ch++; const line = Utilities.formatDate(now, tz, 'HH:mm') + ' ' + change;
+    st.what = (st.what ? st.what + '\n' : '') + line; if (st.what.length > 45000) st.what = st.what.slice(-45000);
+    dirty = true;
+  }
+  if (dirty || t - st.w > 120000) {
+    s.getRange(st.row, 3).setValue(st.role);
+    s.getRange(st.row, 6, 1, 1).setValue("'" + Utilities.formatDate(new Date(st.la), tz, 'HH:mm'));
+    s.getRange(st.row, 7).setValue(Math.max(0, Math.round((st.la - st.t0) / 60000)));
+    s.getRange(st.row, 9, 1, 3).setValues([[st.tabs.join(', '), st.ch, st.what]]);
+    st.w = t;
+  }
+  c.put(key, JSON.stringify(st), 21600);
+}
+function actRead_(r) {
+  const s = SS.getSheetByName('Activity log'); if (!s || s.getLastRow() < 2) return [];
+  const n = s.getLastRow(), k = Math.min(n - 1, 30000);
+  const v = s.getRange(n - k + 1, 1, k, AH_.length).getValues();
+  const from = String(r.from || ''), to = String(r.to || '9999'), who = String(r.name || '');
+  const out = [];
+  for (let i = v.length - 1; i >= 0; i--) {
+    const x = v[i], d = x[3] instanceof Date ? Utilities.formatDate(x[3], 'Asia/Dubai', 'yyyy-MM-dd') : String(x[3]);
+    if (d < from || d > to || (who && String(x[1]) !== who) || !x[0]) continue;
+    const hm = y => y instanceof Date ? Utilities.formatDate(y, 'Asia/Dubai', 'HH:mm') : String(y);
+    out.push({ name: String(x[1]), role: String(x[2]), date: d, open: hm(x[4]), last: hm(x[5]), min: Number(x[6]) || 0, dev: String(x[7]), tabs: String(x[8]), ch: Number(x[9]) || 0, what: String(x[10]) });
+    if (out.length >= 3000) break;
+  }
+  return out;
+}
+// ===== end Activity history =====
