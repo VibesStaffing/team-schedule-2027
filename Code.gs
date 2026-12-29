@@ -89,6 +89,7 @@ function doPost0_(e) {
   const P = PropertiesService.getScriptProperties();
   const team = P.getProperty('TEAM'), admin = P.getProperty('ADMIN'), hr = P.getProperty('HR'), tmp = P.getProperty('TMP');
   if (r.action === 'status') return out_({ ok: true, setup: !team || !admin });
+  if (r.action === 'report') return rkReport_(r, P, () => ({ cfg: readCfg_(), days: readDays_() }));
   if (r.action === 'setup') {
     if (team && admin) return out_({ ok: false, err: 'done' });
     if (!r.team || !r.admin || String(r.team).length < 4 || String(r.admin).length < 4 || r.team === r.admin) return out_({ ok: false, err: 'pin' });
@@ -119,6 +120,7 @@ function doPost0_(e) {
   const pres = role === 'admin' && (r.action === 'load' || r.action === 'ping') ? { pres: online_(P) } : {};
   if (r.action === 'ping') return out_(Object.assign({ ok: true }, pres));
   if (r.action === 'load') return out_(Object.assign({ ok: true, role, days: readDays_(), cfg: readCfg_() }, pres));
+  if (r.action === 'reportKey' || r.action === 'reportKeyInfo') return rkAdmin_(r, role, P);
   if (role === 'hr') return out_({ ok: false, err: 'readonly' });
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
@@ -169,8 +171,8 @@ function doPost0_(e) {
   } finally { lock.releaseLock(); }
 }
 
-const ACT_SKIP_ = ['status', 'setup', 'login'];
-const ACT_READ_ = ['load', 'ping'];
+const ACT_SKIP_ = ['status', 'setup', 'login', 'report'];
+const ACT_READ_ = ['load', 'ping', 'reportKeyInfo'];
 const ACT_TAB_ = r => String(r.tab || '').slice(0, 20);
 function actDesc_(r, j) {
   if (r.action === 'saveDay') {
@@ -183,6 +185,7 @@ function actDesc_(r, j) {
   if (r.action === 'saveStaff') return 'Staff list: ' + String(r.what || 'updated').slice(0, 200);
   if (r.action === 'changePins') return 'Changed PINs';
   if (r.action === 'import') return 'Imported schedule data';
+  if (r.action === 'reportKey') return r.off ? 'Turned off the report key' : 'Created a new report key';
   return r.action;
 }
 
@@ -263,3 +266,20 @@ function actRead_(r) {
   return out;
 }
 // ===== end Activity history =====
+// ===== Read-only report key (same in all Vibes apps) =====
+// rkReport_(r, P, dataFn): returns data only with a valid key; rkAdmin_(r, role, P): admin creates / turns off the key.
+function rkReport_(r, P, dataFn) {
+  const rk = P.getProperty('REPORTKEY');
+  if (!rk || !r.key || hash_('report:' + String(r.key)) !== rk) { Utilities.sleep(800); return out_({ ok: false, err: 'key' }); }
+  P.setProperty('REPORTLAST', Utilities.formatDate(new Date(), 'Asia/Dubai', 'yyyy-MM-dd HH:mm'));
+  return out_(Object.assign({ ok: true, at: Utilities.formatDate(new Date(), 'Asia/Dubai', "yyyy-MM-dd'T'HH:mm") }, dataFn()));
+}
+function rkAdmin_(r, role, P) {
+  if (role !== 'admin') return out_({ ok: false, err: 'admin' });
+  if (r.action === 'reportKeyInfo') return out_({ ok: true, on: !!P.getProperty('REPORTKEY'), at: P.getProperty('REPORTKEYAT') || '', last: P.getProperty('REPORTLAST') || '' });
+  if (r.off) { P.deleteProperty('REPORTKEY'); return out_({ ok: true, off: true }); }
+  const key = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '').slice(0, 40);
+  P.setProperty('REPORTKEY', hash_('report:' + key)); P.setProperty('REPORTKEYAT', Utilities.formatDate(new Date(), 'Asia/Dubai', 'yyyy-MM-dd HH:mm'));
+  return out_({ ok: true, key: key });
+}
+// ===== end report key =====
