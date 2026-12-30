@@ -53,6 +53,8 @@ header{background:#0b0b0b;color:#fff}
 <header><div class="wrap" style="padding:0">
 <div class="hd"><div class="brand"><div class="mark">V</div><div><h1>Team Schedule 2027</h1><p>Vibes Project Delivery · Samir@vibes.ae</p></div></div>
 <div class="who"><span class="whoami" id="whoami"></span><span class="dot" id="live"></span><span id="status">Connecting…</span><span id="vaOnWrap"></span></div></div>
+<div id="deptBar" class="deptbar" hidden></div>
+<div id="cfm" class="cfm" hidden role="dialog" aria-modal="true" aria-labelledby="cfmT"><div class="cfmb"><h3 id="cfmT"></h3><p id="cfmP"></p><div class="cfmx"><button type="button" id="cfmNo">Cancel</button><button type="button" id="cfmYes" style="background:#c00;color:#fff;border-color:#c00">Yes, delete</button></div></div></div>
 <nav class="tabs" role="tablist" id="tabs"><button role="tab" data-v="plan" aria-selected="true">Original schedule</button><button role="tab" data-v="summary" aria-selected="false">Summary</button><button role="tab" data-v="person" aria-selected="false">Personal calendars</button><button role="tab" data-v="team" aria-selected="false">Team month view</button><button role="tab" data-v="sat" aria-selected="false">Saturdays</button><button role="tab" data-v="att" aria-selected="false">HR attendance</button><button role="tab" data-v="settings" aria-selected="false" id="tSet" hidden>Settings</button></nav>
 </div></header>
 <div class="wrap"><div class="banner" id="banner"></div></div>
@@ -210,8 +212,14 @@ dialog{border:0;border-radius:18px;padding:0;width:min(720px,94vw);max-height:84
 </main>
 
 <main class="wrap" id="v-settings" hidden>
-<section class="panel" style="margin-top:20px"><div class="ph"><h2>Change PINs</h2></div><p style="color:var(--mut);font-size:14px;margin-top:0">Leave a box empty to keep that PIN. Team PIN = full-time staff. Temporary staff PIN = staff marked Temporary in the staff list: they edit only their own days and see only their own division. HR PIN = view and export only. All PINs must be different. After a change, share the new PIN with the people who use it.</p>
-<form id="pinChange" class="pcg"><label>New admin PIN<span class="pinw"><input id="pcAdmin" type="password" inputmode="numeric" autocomplete="off"><button type="button" class="pinEye" data-for="pcAdmin">Show</button></span></label><label>New team PIN (full time)<span class="pinw"><input id="pcTeam" type="password" inputmode="numeric" autocomplete="off"><button type="button" class="pinEye" data-for="pcTeam">Show</button></span></label><label>Temporary staff PIN<span class="pinw"><input id="pcTemp" type="password" inputmode="numeric" autocomplete="off"><button type="button" class="pinEye" data-for="pcTemp">Show</button></span></label><label>New HR PIN (view only)<span class="pinw"><input id="pcHr" type="password" inputmode="numeric" autocomplete="off"><button type="button" class="pinEye" data-for="pcHr">Show</button></span></label><div class="pcb"><button type="button" id="pcClr">Clear</button><button style="background:var(--pu);color:#fff;border-color:var(--pu)">Save new PINs</button></div></form></section>
+<section class="panel" id="pinPanel" style="margin-top:20px"><div class="ph"><h2>Change PINs</h2></div><p style="color:var(--mut);font-size:14px;margin-top:0">Leave a box empty to keep that PIN. Team PIN = full-time staff. Temporary staff PIN = staff marked Temporary in the staff list: they edit only their own days and see only their own division. HR PIN = view and export only. All PINs must be different. After a change, share the new PIN with the people who use it.</p>
+<div id="curPins" class="curpins"></div><form id="pinChange" class="pcg"><label>New admin PIN<span class="pinw"><input id="pcAdmin" type="password" inputmode="numeric" autocomplete="off"><button type="button" class="pinEye" data-for="pcAdmin">Show</button></span></label><label>New team PIN (full time)<span class="pinw"><input id="pcTeam" type="password" inputmode="numeric" autocomplete="off"><button type="button" class="pinEye" data-for="pcTeam">Show</button></span></label><label>Temporary staff PIN<span class="pinw"><input id="pcTemp" type="password" inputmode="numeric" autocomplete="off"><button type="button" class="pinEye" data-for="pcTemp">Show</button></span></label><label>New HR PIN (view only)<span class="pinw"><input id="pcHr" type="password" inputmode="numeric" autocomplete="off"><button type="button" class="pinEye" data-for="pcHr">Show</button></span></label><div class="pcb"><button type="button" id="pcClr">Clear</button><button style="background:var(--pu);color:#fff;border-color:var(--pu)">Save new PINs</button></div></form></section>
+<section class="panel" id="deptPanel" hidden><div class="ph"><h2 id="dpH2">Department PINs</h2></div>
+<p id="dpIntro" style="color:var(--mut);font-size:14px;margin-top:0">Each department has its own 3 PINs. A PIN opens only its own department and its own people. <b>Full time</b> = the department's full-time staff. <b>Temporary</b> = staff marked Temporary (own days only). <b>Department admin</b> = can add and edit the department's staff and days, but cannot change PINs, public holidays or other departments. Press <b>Show</b> to see a current PIN. Type in a box only to change that PIN; leave it empty to keep it. Every PIN in the system must be different. The department admin can also see and change their own department's 3 PINs, and you always see the latest ones here. The Projects and HR PINs are in the box above.</p>
+<form id="dpForm"><div class="scroll"><table class="stt" id="dpTable"></table></div><div class="pcb" style="margin-top:10px"><button type="button" id="dpClr">Clear</button><button style="background:var(--pu);color:#fff;border-color:var(--pu)">Save department PINs</button></div></form>
+<div id="ndWrap"><h3 style="font-size:15px;margin:18px 0 8px">Add a department</h3>
+<form id="ndForm" style="display:flex;gap:8px;flex-wrap:wrap"><input id="ndName" placeholder="Department name" aria-label="Department name" maxlength="30"><button style="background:#0b0b0b;color:#fff;border-color:#0b0b0b">Add department</button></form>
+<p id="ndMsg" style="font-size:14px;font-weight:600;margin:8px 0 0" role="status"></p><p style="color:var(--mut);font-size:13px;margin:8px 0 0">A new department starts empty, with its own staff list. Public holidays apply to it straight away. Then set its 3 PINs above.</p></div></section>
 <div id="vaRkWrap"></div>
 <section class="panel" id="staffPanel"><div class="ph"><h2>Staff list</h2><div style="display:flex;gap:6px;flex-wrap:wrap"><button id="stUndo" type="button">Undo changes</button><button id="stSave" type="button" style="background:var(--pu);color:#fff;border-color:var(--pu)">Save staff list</button></div></div>
 <p style="color:var(--mut);font-size:14px;margin-top:0">Everyone in the schedule, by division. <b>Access</b> Off removes the name from the "Who are you?" list (temporary staff are logged out). When someone leaves, set their <b>last working day</b>: after that date their days are greyed and locked and they drop out of the team views, but their history and balance stay. <b>Remove</b> only works for someone with no days recorded. Changes apply after <b>Save staff list</b>.</p>
@@ -220,7 +228,7 @@ dialog{border:0;border-radius:18px;padding:0;width:min(720px,94vw);max-height:84
 <form id="stAdd" class="stadd"><input id="naName" placeholder="Full name" aria-label="Full name" required><input id="naSid" placeholder="Staff ID (e.g. VE 052)" aria-label="Staff ID"><select id="naDiv" aria-label="Division" required></select><input id="naPos" placeholder="Position" aria-label="Position"><select id="naType" aria-label="Type" required><option value="">Type</option><option>Full time</option><option>Temporary</option></select><select id="naG" aria-label="Saturday" required><option value="">Saturday group</option><option value="A">Group A</option><option value="B">Group B</option><option value="S">Working every Saturday</option><option value="5">Working 5 days (Sat &amp; Sun off)</option></select><label class="nad">Start date<input id="naFrom" type="date" min="2027-01-01" max="2027-12-31" required></label><button style="background:#0b0b0b;color:#fff;border-color:#0b0b0b">Add to list</button></form></section>
 <section class="panel"><div class="ph"><h2>Public holidays 2027</h2></div>
 <p style="color:var(--mut);font-size:14px;margin-top:0">Add the dates once they are announced. They show as Public Holiday on everyone's calendar unless a person changes their own day.</p>
-<form id="hForm" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><input type="date" id="hDate" min="2027-01-01" max="2027-12-31" required aria-label="Holiday date"><input id="hName" placeholder="Holiday name" aria-label="Holiday name"><button style="background:var(--pu);color:#fff;border-color:var(--pu)">Add holiday</button></form>
+<p id="hNote" hidden style="font-size:14px;margin:0 0 10px"><b>Set by Samir for all departments.</b> You can see them here but not change them.</p><form id="hForm" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><input type="date" id="hDate" min="2027-01-01" max="2027-12-31" required aria-label="Holiday date"><input id="hName" placeholder="Holiday name" aria-label="Holiday name"><button style="background:var(--pu);color:#fff;border-color:var(--pu)">Add holiday</button></form>
 <div class="scroll"><table id="hTable"></table></div></section>
 <div id="vaHistWrap"></div>
 
@@ -337,7 +345,7 @@ function hSummary(){const P=hPeople(),sel=H.p||'',rows=H.rows;const byDiv={};row
 V.loadHistory=async function(){const $=id=>document.getElementById(id);H.f=$('vaHF').value;H.t=$('vaHT').value;H.p=$('vaHP').value;$('vaHOut').innerHTML='<div class="va-e">Loading…</div>';
  const one=H.p&&!H.p.startsWith('div:');let r;try{r=await H.opt.call({action:'activity',from:H.f,to:H.t,name:one?H.p:''})}catch(e){r=null}
  if(!r||!r.ok){$('vaHOut').innerHTML='<div class="va-e">Could not load the history. Please try again.</div>';return}
- const P=hPeople();H.rows=H.p.startsWith('div:')?r.rows.filter(x=>P.divOf(x.name)===H.p.slice(4)):r.rows;
+ if(H.opt.keep)r.rows=r.rows.filter(H.opt.keep);const P=hPeople();H.rows=H.p.startsWith('div:')?r.rows.filter(x=>P.divOf(x.name)===H.p.slice(4)):r.rows;
  const tabs=H.opt.tabs||{},roles=H.opt.roles||{},S=hSummary(),T=S.total;
  let h=`<div class="va-sum"><span class="va-chip">${T.visits} visit${T.visits===1?'':'s'}</span><span class="va-chip">${T.people} ${T.people===1?'person':'people'}</span><span class="va-chip">${dur(T.min)} in total</span><span class="va-chip">${T.ch} change${T.ch===1?'':'s'}</span></div>`;
  if(!H.p||H.p.startsWith('div:')){h+=`<div class="va-h3">Summary by division</div><div class="va-tw" style="max-height:none;margin-bottom:12px"><table class="va-t"><thead><tr><th>Division</th><th>Visits</th><th>People active</th><th>Time spent</th><th>Average per visit</th><th>Changes</th></tr></thead><tbody>`+
@@ -398,8 +406,13 @@ V.initReportKey=function(opt){RK=opt;const $=id=>document.getElementById(id);if(
 <script>
 {
 const SEED=[['samir','Samir Haidar','VE 002','Director','Director, Project Delivery','Full time','B'],['sarah','Sarah Saleem','VET 042','HO','Project Assistant','Temporary','S'],['joanna','Joanna Tirones','VE 024','HO','Project Coordinator','Full time','A'],['elena','Elena Nechushkina','VE 006','HO','Manager, Hostess & Models','Full time','B'],['nasreen','Nasreen Nazeem Abdul Raheem','VET 045','HO','Project Assistant','Temporary','S'],['kate','Katrina Ramos','VE 008','FOH AUH','Project Lead','Full time','B'],['abeer','Abeer Alam','VE 050','FOH AUH','Project Assistant','Full time','A'],['faisal','Faisal Khurshid Ali','VE 029','FOH AUH','Manager, Event Staffing','Full time','A'],['hassan','Hassan Khawar','VET 014','FOH AUH','Project Assistant','Temporary','B'],['sami','Sami Abdelaal','VE 021','FOH AUH','Project Specialist','Full time','B'],['maryam','Maryam Qasim','VE 016','FOH AUH','Project Specialist','Full time','A'],['mohab','Mohab Hemada','VET 048','FOH AUH','Project Assistant','Temporary','S'],['sarahidries','Sarah Idries','VET 046','FOH AUH','Project Assistant','Temporary','S'],['alaa','Alaa Abdulkhalik','VE 013','FOH DXB','Project Lead','Full time','A'],['julie','Julie Ann Turalde','VE 025','FOH DXB','Project Coordinator','Full time','B'],['zaid','Zaid Almatloob','VE 017','FOH DXB','Manager, Event Staffing','Full time','B'],['ahmad','Ahmad Saaydoun','VE 010','Hospitality','Project Specialist','Full time','A'],['fabian','Fabian Cotter','VE 048','Hospitality','Project Specialist','Full time','B'],['ali','Ali Zaghir','VET 037','Hospitality','Project Coordinator','Temporary','S'],['fady','Fady Ghaly','VE 051','TA','TA Assistant','Full time','A'],['usman','Usman','','Finance','','Full time','A'],['sayed','Sayed','','Finance','','Full time','B']].map(([id,name,sid,div,pos,type,g])=>({id,name,sid,div,pos,type,g,on:true,from:'2027-01-01',to:''}));
-const DIVS=['Director','HO','FOH AUH','FOH DXB','Hospitality','TA','Finance'];
-const rank=p=>/manager/i.test(p.pos||'')?0:/lead/i.test(p.pos||'')?1:2;
+const LSK='vts27';
+let DEPTS=[{id:'projects',name:'Projects',divs:['Director','HO','FOH AUH','FOH DXB','Hospitality','TA']},{id:'finance',name:'Finance',divs:['Finance']}];
+let DIVS=[];const setDivs=()=>{DIVS=DEPTS.flatMap(d=>d.divs||[])};setDivs();
+const deptOf=p=>{const d=DEPTS.find(x=>(x.divs||[]).includes(p.div));return d?d.id:'projects'};
+let MYDEPT='',SEL=new Set();try{const s=JSON.parse(localStorage.getItem(LSK+'_sel')||'null');if(Array.isArray(s))SEL=new Set(s)}catch(e){}
+// Projects: manager, then leads, then the rest. Other departments keep the order of their staff list (e.g. CPT in its pairs).
+const rank=p=>deptOf(p)!=='projects'?0:/manager/i.test(p.pos||'')?0:/lead/i.test(p.pos||'')?1:2;
 const sortStaff=l=>l.slice().sort((a,b)=>DIVS.indexOf(a.div)-DIVS.indexOf(b.div)||rank(a)-rank(b));
 let STAFF=SEED,TEAM=sortStaff(SEED);
 const ST={W:'Working office (no pending)',N:'Working onsite (no pending)',OST:'Onsite – travel',WFH:'Work from home',E:'Working office (pending)',F:'Working onsite (pending)',PNH:'Worked half day (pending ½)',ODP:'Worked OFF day – paid on site',O:'OFF',H:'Public holiday',A:'Annual leave',S:'Sick',UL:'Unpaid leave',EL:'Emergency leave',MAL:'Maternity leave',PAL:'Paternity leave',SPL:'Special leave',CPL:'Compassion leave',AB:'Absent',P:'Pending OFF',PLH:'Pending OFF – half day',PLA:'Advance pending OFF',PLP:'Pending OFF – paid on site',PLAP:'Advance pending OFF – paid on site',X:'Not with the team'};
@@ -420,7 +433,7 @@ const iso=(m,d)=>`2027-${p2(m+1)}-${p2(d)}`;
 const dim=m=>new Date(2027,m+1,0).getDate();
 const SAT0=new Date(2027,0,2);
 const now=new Date();const TODAY=now.getFullYear()===2027?{m:now.getMonth(),d:now.getDate()}:null;
-let DOCS={},CFG={open:{},hol:null},db=null,user=null,uid=null,canWrite=false,isAdmin=false,ready=false,MYID='',TEMPS=[];
+let DOCS={},CFG={open:{},hol:null},db=null,user=null,uid=null,canWrite=false,isAdmin=false,canManage=false,ready=false,MYID='',TEMPS=[];
 const canEdit=p=>canWrite&&(ROLE!=='temp'||p.id===MYID);
 let cur={p:TEAM[0].id,m:TODAY?TODAY.m:0};
 const hol=()=>CFG.hol||DEF_HOL;
@@ -436,7 +449,7 @@ const ONP=new Set(['N','F','OST']),OPD=new Set(['ODP','PLP','PLAP']);
 const stats=p=>{let e=0,t=0,al=0,sk=0,po=0,onp=0,op=0;for(let m=0;m<12;m++)for(let d=1;d<=dim(m);d++){const x=day(p,m,d);if(x.v>0)e+=x.v;if(x.v<0)t-=x.v;if(x.s==='A')al++;if(x.s==='S')sk++;if(x.s==='P')po++;if(ONP.has(x.s))onp++;if(OPD.has(x.s))op++}const bf=+(CFG.open[p.id]||0);return{e,t,al,sk,po,onp,op,on:onp+op,bf,bal:bf+e-t}};
 
 /* who's online (admin only) */
-let PRES=null;const TABN={plan:'Original schedule',summary:'Summary',person:'Personal calendars',team:'Team month view',sat:'Saturdays',att:'HR attendance',settings:'Settings'};const ROLEN={admin:'Admin',team:'Team',hr:'HR',temp:'Temporary'};
+let PRES=null;const TABN={plan:'Original schedule',summary:'Summary',person:'Personal calendars',team:'Team month view',sat:'Saturdays',att:'HR attendance',settings:'Settings'};const ROLEN={admin:'Super Admin',team:'Team',hr:'HR',temp:'Temporary',dadmin:'Department admin'};
 function ago(ts){if(!ts)return 'Not yet';const d=new Date(ts),n=new Date();const hm=d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});if(d.toDateString()===n.toDateString())return 'Last seen today '+hm;const y=new Date(n);y.setDate(n.getDate()-1);if(d.toDateString()===y.toDateString())return 'Last seen yesterday '+hm;return 'Last seen '+d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' '+hm}
 function presOf(n){if(!PRES)return null;const o=PRES.online.find(x=>x.name===n);return o?{st:o.away?'away':'on',o}:{st:'off',ts:PRES.seen[n]||0}}
 function presCell(n){const p=presOf(n);if(!p)return '';if(p.st==='on')return '<span class="pd on"></span>Online now';if(p.st==='away')return '<span class="pd aw"></span>Away (schedule in background)';return '<span class="pd"></span>'+esc(ago(p.ts))}
@@ -446,7 +459,7 @@ document.addEventListener('visibilitychange',()=>{if(ME&&PIN)call({action:'ping'
 
 /* tabs */
 const views=['plan','summary','person','team','sat','att','settings'];
-const show=v=>{if(!views.includes(v))v='plan';if(v==='settings'&&!isAdmin)v='plan';if(v==='summary'&&ROLE==='temp')v='person';if(v!=='settings')pinReset();if(v==='att'&&typeof renderAtt==='function')setTimeout(renderAtt,0);views.forEach(x=>$('v-'+x).hidden=x!==v);document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));if(location.hash!=='#'+v)history.replaceState(null,'','#'+v)};
+const show=v=>{if(!views.includes(v))v='plan';if(v==='settings'&&!canManage)v='plan';if(v==='summary'&&ROLE==='temp')v='person';if(v!=='settings')pinReset();if(v==='att'&&typeof renderAtt==='function')setTimeout(renderAtt,0);views.forEach(x=>$('v-'+x).hidden=x!==v);document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));if(location.hash!=='#'+v)history.replaceState(null,'','#'+v)};
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)});
 window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
 
@@ -467,7 +480,7 @@ const renderSummary=()=>{
  $('todayLbl').textContent=TODAY?now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}):'Shows from 1 January 2027';
  $('today').innerHTML=TODAY?(offT.length?offT.map(o=>`<span class="chip ${o.x.s}">${esc(o.p.name)} · ${ST[o.x.s]}</span>`).join(''):'<span style="color:var(--mut)">Everyone is working today.</span>'):'<span style="color:var(--mut)">This panel lights up once 2027 starts.</span>';
  const f=$('sDiv').value;
- $('sum').innerHTML='<thead><tr><th>Name</th><th>Staff ID</th><th>Division</th><th>Saturday</th><th class="num">B/F 2026</th><th class="num">+ Earned</th><th class="num">− Taken</th><th class="num">Balance</th><th class="num">AL days</th><th class="num">Sick</th><th class="num">Onsite not paid</th><th class="num">Onsite paid</th><th class="num">Onsite total</th></tr></thead><tbody>'+all.filter(x=>!f||x.p.div===f).map(({p,s})=>`<tr><td><button class="lnk" data-open="${p.id}">${esc(p.name)}</button>${ptags(p)}</td><td style="white-space:nowrap">${esc(p.sid||'')}</td><td>${p.div}</td><td><span class="tag">${gTxt(p.g)}</span></td><td class="num">${isAdmin?`<input class="bf" type="number" step="0.5" data-bf="${p.id}" value="${s.bf}" aria-label="Brought forward for ${esc(p.name)}">`:s.bf}</td><td class="num pos">${ck("e",p.id,s.e)}</td><td class="num neg">${ck("t",p.id,s.t)}</td><td class="num bal">${s.bal}</td><td class="num">${ck("al",p.id,s.al)}</td><td class="num">${ck("sk",p.id,s.sk)}</td><td class="num">${ck("onp",p.id,s.onp)}</td><td class="num">${ck("op",p.id,s.op)}</td><td class="num"><b>${ck("on",p.id,s.on)}</b></td></tr>`).join('')+'</tbody>';
+ $('sum').innerHTML='<thead><tr><th>Name</th><th>Staff ID</th><th>Division</th><th>Saturday</th><th class="num">B/F 2026</th><th class="num">+ Earned</th><th class="num">− Taken</th><th class="num">Balance</th><th class="num">AL days</th><th class="num">Sick</th><th class="num">Onsite not paid</th><th class="num">Onsite paid</th><th class="num">Onsite total</th></tr></thead><tbody>'+all.filter(x=>!f||x.p.div===f).map(({p,s})=>`<tr><td><button class="lnk" data-open="${p.id}">${esc(p.name)}</button>${ptags(p)}</td><td style="white-space:nowrap">${esc(p.sid||'')}</td><td>${p.div}</td><td><span class="tag">${gTxt(p.g)}</span></td><td class="num">${canManage?`<input class="bf" type="number" step="0.5" data-bf="${p.id}" value="${s.bf}" aria-label="Brought forward for ${esc(p.name)}">`:s.bf}</td><td class="num pos">${ck("e",p.id,s.e)}</td><td class="num neg">${ck("t",p.id,s.t)}</td><td class="num bal">${s.bal}</td><td class="num">${ck("al",p.id,s.al)}</td><td class="num">${ck("sk",p.id,s.sk)}</td><td class="num">${ck("onp",p.id,s.onp)}</td><td class="num">${ck("op",p.id,s.op)}</td><td class="num"><b>${ck("on",p.id,s.on)}</b></td></tr>`).join('')+'</tbody>';
 };
 $('sDiv').addEventListener('change',renderSummary);
 $('sum').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b){cur.p=b.dataset.open;renderPerson();show('person')}});
@@ -505,18 +518,21 @@ const renderTeam=()=>{const m=+$('tMon').value,f=$('tDiv').value;let h='<tr><th 
 $('tMon').addEventListener('change',renderTeam);$('tDiv').addEventListener('change',renderTeam);
 
 /* settings */
-const renderSettings=()=>{if(isAdmin&&!document.getElementById('vaRk')){$('vaRkWrap').innerHTML=VA.reportKeyHTML();VA.initReportKey({call:b=>call(b)})}if(isAdmin&&!document.getElementById('vaHist')){$('vaHistWrap').innerHTML=VA.historyHTML();VA.initHistory({call:b=>call(b),names:()=>TEAM.map(p=>p.name),people:()=>TEAM,divs:DIVS,app:'Vibes Team Schedule 2027',tabs:TABN,roles:ROLEN})}const H=hol();$('hTable').innerHTML='<tr><th>Date</th><th>Holiday</th><th></th></tr>'+Object.keys(H).sort().map(k=>`<tr><td>${new Date(k+'T00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}</td><td>${esc(H[k])}</td><td><button data-del="${k}" style="min-height:32px">Remove</button></td></tr>`).join('')};
-$('hForm').addEventListener('submit',e=>{e.preventDefault();const k=$('hDate').value;if(!k)return;CFG.hol={...hol(),[k]:$('hName').value||'Public holiday'};$('hName').value='';saveCfg()});
-$('hTable').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const H={...hol()};delete H[b.dataset.del];CFG.hol=H;saveCfg()});
+const deptSel=()=>(ROLE==='admin'||ROLE==='hr')&&SEL.size>0;
+const HOPT=()=>({call:b=>call(b),names:()=>TEAM.map(p=>p.name),people:()=>TEAM,divs:DIVS,app:'Vibes Team Schedule 2027',tabs:TABN,roles:ROLEN,keep:x=>!deptSel()||TEAM.some(p=>p.name===x.name)});
+const renderSettings=()=>{if(isAdmin&&!document.getElementById('vaRk')){$('vaRkWrap').innerHTML=VA.reportKeyHTML();VA.initReportKey({call:b=>call(b)})}if(isAdmin&&!document.getElementById('vaHist')){$('vaHistWrap').innerHTML=VA.historyHTML();VA.initHistory(HOPT())}const H=hol();$('hTable').innerHTML='<tr><th>Date</th><th>Holiday</th><th></th></tr>'+Object.keys(H).sort().map(k=>`<tr><td>${new Date(k+'T00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}</td><td>${esc(H[k])}</td><td>${isAdmin?`<button data-del="${k}" style="min-height:32px">Remove</button>`:''}</td></tr>`).join('');$('hForm').hidden=!isAdmin;$('hNote').hidden=isAdmin;renderDeptAdmin()};
+$('hForm').addEventListener('submit',e=>{e.preventDefault();if(!isAdmin)return;const k=$('hDate').value;if(!k)return;CFG.hol={...hol(),[k]:$('hName').value||'Public holiday'};$('hName').value='';saveCfg()});
+$('hTable').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b||!isAdmin)return;const H={...hol()};delete H[b.dataset.del];CFG.hol=H;saveCfg()});
 
 /* staff list */
 let SED=null,SDIRTY=false;
 const hasData=id=>Object.keys(DOCS).some(k=>k.split('-')[0]===id&&Object.keys((DOCS[k]&&DOCS[k].d)||{}).length)||!!(+CFG.open[id]);
 const newId=name=>{let b=String(name).toLowerCase().replace(/[^a-z]/g,'').slice(0,24)||'person';const used=new Set([...(SED||[]),...STAFF].map(x=>x.id).concat(Object.keys(DOCS).map(k=>k.split('-')[0])));let id=b,i=0;const L='bcdefghjkmnpqrstuvwxyz';while(used.has(id))id=b+L[i++];return id};
-const divSel=(v,attr)=>`<select ${attr}>${DIVS.map(d=>`<option ${d===v?'selected':''}>${d}</option>`).join('')}</select>`;
-const renderStaff=force=>{if(!isAdmin)return;if(!force&&SDIRTY)return;if(!SDIRTY||!SED)SED=STAFF.map(x=>({...x}));
+const myDivs=()=>ROLE==='dadmin'?((DEPTS.find(d=>d.id===MYDEPT)||{}).divs||[]):deptSel()?DEPTS.filter(d=>SEL.has(d.id)).flatMap(d=>d.divs||[]):DIVS;
+const divSel=(v,attr)=>`<select ${attr}>${myDivs().map(d=>`<option ${d===v?'selected':''}>${d}</option>`).join('')}</select>`;
+const renderStaff=force=>{if(!canManage)return;if(!force&&SDIRTY)return;if(!SDIRTY||!SED)SED=STAFF.map(x=>({...x}));
  let h='<thead><tr><th>Name</th><th>Staff ID</th><th>Division</th><th>Position</th><th>Type</th><th>Saturday</th><th>Access</th><th>Start</th><th>Last working day</th><th></th></tr></thead><tbody>';
- DIVS.forEach(dv=>{const ix=SED.map((x,i)=>[x,i]).filter(([x])=>x.div===dv).sort((a,b)=>rank(a[0])-rank(b[0]));if(!ix.length)return;h+=`<tr class="sdv"><td colspan="10">${dv} · ${ix.length} ${ix.length===1?'person':'people'}</td></tr>`;
+ DIVS.forEach(dv=>{if(deptSel()&&!SEL.has(deptOf({div:dv})))return;const ix=SED.map((x,i)=>[x,i]).filter(([x])=>x.div===dv).sort((a,b)=>rank(a[0])-rank(b[0]));if(!ix.length)return;h+=`<tr class="sdv"><td colspan="10">${dv} · ${ix.length} ${ix.length===1?'person':'people'}</td></tr>`;
   ix.forEach(([x,i])=>{const f=(k,ph,w)=>`<input data-si="${i}" data-sf="${k}" value="${esc(x[k]||'')}" placeholder="${ph||''}" aria-label="${k} for ${esc(x.name)}" ${w?`style="min-width:${w}px"`:''}>`;
    h+=`<tr class="${x.to&&x.to<TODK?'gone':''}"><td>${f('name','',170)}<div class="psn" data-pn="${esc(x.name)}">${presCell(x.name)}</div></td><td>${f('sid','',80)}</td><td>${divSel(x.div,`data-si="${i}" data-sf="div"`)}</td><td>${f('pos','',140)}</td><td><select data-si="${i}" data-sf="type"><option ${x.type!=='Temporary'?'selected':''}>Full time</option><option ${x.type==='Temporary'?'selected':''}>Temporary</option></select></td><td><select data-si="${i}" data-sf="g"><option value="A" ${x.g==='A'?'selected':''}>Group A</option><option value="B" ${x.g==='B'?'selected':''}>Group B</option><option value="S" ${x.g==='S'?'selected':''}>Working every Sat</option><option value="5" ${x.g==='5'?'selected':''}>Working 5 days</option></select></td><td class="acc"><label><input type="checkbox" data-si="${i}" data-sf="on" ${x.on!==false?'checked':''}> ${x.on!==false?'On':'Off'}</label></td><td><input type="date" data-si="${i}" data-sf="from" min="2027-01-01" max="2027-12-31" value="${x.from||'2027-01-01'}"></td><td><input type="date" data-si="${i}" data-sf="to" min="2027-01-01" max="2027-12-31" value="${x.to||''}"></td><td>${hasData(x.id)?'':`<button type="button" class="rm" data-rm="${i}">Remove</button>`}</td></tr>`})});
  $('stTable').innerHTML=h+'</tbody>'};
@@ -529,8 +545,10 @@ $('stSave').addEventListener('click',async()=>{if(!SED)return;const names=new Se
  const old=new Map(STAFF.map(x=>[x.id,x]));const add=SED.filter(x=>!old.has(x.id)).map(x=>x.name),rem=STAFF.filter(x=>!SED.some(y=>y.id===x.id)).map(x=>x.name),chg=SED.filter(x=>old.has(x.id)&&JSON.stringify(x)!==JSON.stringify(old.get(x.id))).map(x=>x.name);
  const what=[add.length?'Added: '+add.join(', '):'',rem.length?'Removed: '+rem.join(', '):'',chg.length?'Changed: '+chg.join(', '):''].filter(Boolean).join(' | ')||'Saved without changes';
  $('stSave').disabled=true;try{const r=await call({action:'saveStaff',staff:SED,what});if(!r.ok)throw r;applyStaff(r.staff);SDIRTY=false;SED=null;renderAll();toast('Staff list saved')}catch(e){toast('Staff list could not be saved. Please try again.')}finally{$('stSave').disabled=false}});
-const applyStaff=list=>{if(!Array.isArray(list)||!list.length)return;STAFF=list;TEAM=sortStaff(list);if(!TEAM.find(p=>p.id===cur.p))cur.p=(ROLE==='temp'&&MYID)?MYID:TEAM[0].id};
+const visible=l=>(ROLE==='admin'||ROLE==='hr')&&SEL.size?l.filter(p=>SEL.has(deptOf(p))):l;
+const applyStaff=list=>{if(!Array.isArray(list)||!list.length)return;STAFF=list;TEAM=sortStaff(visible(list));if(!TEAM.length)TEAM=sortStaff(list);if(!TEAM.find(p=>p.id===cur.p))cur.p=(ROLE==='temp'&&MYID)?MYID:TEAM[0].id};
 $('naDiv').innerHTML='<option value="">Division</option>'+DIVS.map(d=>`<option>${d}</option>`).join('');
+const fillNaDiv=()=>{$('naDiv').innerHTML='<option value="">Division</option>'+myDivs().map(d=>`<option>${esc(d)}</option>`).join('')};
 /* PIN boxes show / hide */
 const PCB=['pcTeam','pcAdmin','pcHr','pcTemp'];
 function pinReset(){PCB.forEach(i=>{const x=document.getElementById(i);if(x){x.value='';x.type='password'}});document.querySelectorAll('.pinEye').forEach(b=>b.textContent='Show')}
@@ -563,13 +581,13 @@ const banner=t=>{$('banner').textContent=t;$('banner').classList.toggle('show',!
 const queues={};
 const enqueue=(key,fn)=>{queues[key]=(queues[key]||Promise.resolve()).then(fn,fn);return queues[key]};
 const API='https://script.google.com/macros/s/AKfycby5x4r97Zw54QQMOmc7356-8BpPQRXuyH1BP8wOZD1zRhg4neP89scOHyerwU3_sbFeEw/exec';
-let PIN='',ROLE='',ME='';try{PIN=localStorage.getItem('vts27_pin')||'';ME=localStorage.getItem('vts27_me')||''}catch(e){}
+let PIN='',ROLE='',ME='';try{PIN=localStorage.getItem(LSK+'_pin')||'';ME=localStorage.getItem(LSK+'_me')||''}catch(e){}
 const call=async(body)=>{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({pin:PIN,by:ME,sid:VA.sid,dvt:VA.dev,tab:(location.hash||'#plan').slice(1),away:document.hidden,...body})});const j=await r.json();if(j&&j.pres){if(j.role)isAdmin=j.role==='admin';setPres(j.pres)}return j};
 const saveDay=(pid,m,d,patch)=>{if(!canWrite)return;const key=`${pid}-${p2(m+1)}`,dd=p2(d);const p=TEAM.find(x=>x.id===pid);const before=day(p,m,d);
  const local=DOCS[key]?{...DOCS[key],d:{...(DOCS[key].d||{}),[dd]:{...entry(pid,m,d),...patch,b:ME}}}:{d:{[dd]:{...patch,b:ME}}};DOCS[key]=local;renderSummary();renderPeople();renderMonths();
  const after=day(p,m,d);note('Saving…',true);
  enqueue(key,async()=>{try{const r=await call({action:'saveDay',key,dd,patch,by:ME,personName:p.name,dayLabel:`${d} ${MN[m].slice(0,3)} 2027`,from:ST[before.s],to:ST[after.s],pending:fvx(after.v)});if(!r.ok)throw r;note('All changes saved',true)}catch(e){if(e&&e.err==='pin'){logout('Your PIN has changed. Please enter the new PIN.');return}banner('Could not save just now. Please check your internet and try again.');note('Not saved',false)}})};
-const saveCfg=()=>{renderAll();if(!isAdmin)return;enqueue('cfg',async()=>{try{const r=await call({action:'saveCfg',open:CFG.open,hol:hol()});if(!r.ok)throw r;note('Settings saved',true)}catch(e){banner('Settings could not be saved.')}})};
+const saveCfg=()=>{renderAll();if(!canManage)return;enqueue('cfg',async()=>{try{const r=await call(isAdmin?{action:'saveCfg',open:CFG.open,hol:hol()}:{action:'saveCfg',open:CFG.open});if(!r.ok)throw r;note('Settings saved',true)}catch(e){banner('Settings could not be saved.')}})};
 
 /* ---------- clickable details ---------- */
 const CRIT={e:['+1 days (earned)',x=>x.v>0],t:['−1 days (taken)',x=>x.v<0],al:['Annual leave days',x=>x.s==='A'],sk:['Sick days',x=>x.s==='S'],onp:['Onsite days – not paid',x=>ONP.has(x.s)],op:['Onsite days – paid',x=>OPD.has(x.s)],on:['Onsite days – total',x=>ONP.has(x.s)||OPD.has(x.s)]};
@@ -662,10 +680,10 @@ const EXPORTS={
 /* ---------- HR attendance sheet (VE/HR/FRM/026) ---------- */
 const JSZ='https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js',TPL='hr-attendance-template.xlsx?v=1';
 const attCode=(p,m,d)=>{if(!emp(p,m,d))return'';return HRC[day(p,m,d).s]||''};
-const attSection=p=>p.div==='Finance'?'':p.div==='Director'?'Project Delivery':'Project Delivery - '+p.div;
-const attHOS=p=>p.div==='Finance'?'':'Samir Haidar';
+const attSection=p=>deptOf(p)!=='projects'?'':p.div==='Director'?'Project Delivery':'Project Delivery - '+p.div;
+const attHOS=p=>deptOf(p)!=='projects'?'':'Samir Haidar';
 const myRec=()=>ROLE==='temp'?TEAM.find(p=>p.id===MYID):TEAM.find(p=>p.name===ME);
-const attAll=()=>isAdmin||ROLE==='hr';
+const attAll=()=>isAdmin||ROLE==='hr'||ROLE==='dadmin';
 const attOpts=()=>{const m=+$('aMon').value,inM=p=>empM(p,m);const o=[];
  if(attAll()){o.push(['team','Full team (all divisions, without Finance)']);DIVS.forEach(dv=>{const ps=TEAM.filter(p=>p.div===dv&&inM(p));if(ps.length)o.push(['div:'+dv,`${dv} · whole division (${ps.length})`])});DIVS.forEach(dv=>TEAM.filter(p=>p.div===dv&&inM(p)).forEach(p=>o.push(['p:'+p.id,`${p.name} · ${dv}`])))}
  else{const me=myRec();if(me){const ps=TEAM.filter(p=>p.div===me.div&&inM(p));o.push(['p:'+me.id,`Me · ${me.name}`]);o.push(['div:'+me.div,`${me.div} · whole division (${ps.length})`]);ps.filter(p=>p.id!==me.id).forEach(p=>o.push(['p:'+p.id,`${p.name} · ${p.div}`]))}}
@@ -780,28 +798,84 @@ document.querySelectorAll('.exp').forEach(x=>x.hidden=false);
 /* start */
 show(location.hash.slice(1)||'plan');renderAll();
 const gate=v=>{$('gate').classList.toggle('show',!!v);['gPin','gSetup','gWho'].forEach(id=>$(id).hidden=id!==v)};
-const logout=msg=>{PIN='';MYID='';TEMPS=[];try{localStorage.removeItem('vts27_pin')}catch(e){}clearInterval(window._poll);gate('gPin');$('pinErr').textContent=msg||''};
-const showWho=()=>{$('whoami').innerHTML=ME?`${esc(ME)}${ROLE==='hr'?' (view only)':ROLE==='temp'?' (temporary staff)':''} <button id="chgMe">change</button> <button id="outBtn" class="outb">Log out</button>`:'';const b=$('chgMe');if(b)b.onclick=()=>{$('whoSel').value=ME;gate('gWho')};const o=$('outBtn');if(o)o.onclick=signOut};
-const signOut=()=>{ME='';PRES=null;VA.hideOnline();try{localStorage.removeItem('vts27_me')}catch(e){}ROLE='';isAdmin=false;canWrite=false;DOCS={};SED=null;SDIRTY=false;$('tSet').hidden=true;try{pinReset()}catch(e){}if($('pinIn'))$('pinIn').value='';showWho();logout('You are logged out. Enter a PIN to sign in.')};
-const HRN=['Sreelatha Rajeev','Ahamad Rizy','Oussama Takieddine']; const fillWho=r=>{const tm=r==='admin'?TEAM.filter(current):r==='team'?TEAM.filter(p=>current(p)&&p.type!=='Temporary'&&p.id!=='samir'):[];const hr=(r==='admin'||r==='hr')?HRN:[];const tp=r==='temp'?TEMPS:[];$('whoSel').innerHTML='<option value="">Select your name</option>'+DIVS.map(dv=>{const ps=tm.filter(p=>p.div===dv);return ps.length?`<optgroup label="${dv}">`+ps.map(p=>`<option>${esc(p.name)}</option>`).join('')+'</optgroup>':''}).join('')+(tp.length?'<optgroup label="Temporary staff">'+tp.map(n=>`<option>${esc(n)}</option>`).join('')+'</optgroup>':'')+(hr.length?'<optgroup label="HR (view only)">'+hr.map(n=>`<option>${esc(n)}</option>`).join('')+'</optgroup>':'');return tm.map(p=>p.name).concat(hr,tp)}; fillWho('');
-$('whoBtn').onclick=async()=>{const v=$('whoSel').value;if(!v)return;ME=v;try{localStorage.setItem('vts27_me',ME)}catch(e){}showWho();gate('');if(ROLE==='temp'){await loadData(true)}else call({action:'ping'}).catch(()=>{});mineFirst();renderAll()};
+const logout=msg=>{PIN='';MYID='';TEMPS=[];try{localStorage.removeItem(LSK+'_pin')}catch(e){}clearInterval(window._poll);gate('gPin');$('pinErr').textContent=msg||''};
+const showWho=()=>{$('whoami').innerHTML=ME?`${esc(ME)}${ROLE==='hr'?' (view only)':ROLE==='temp'?' (temporary staff)':ROLE==='dadmin'?' (department admin)':''} <button id="chgMe">change</button> <button id="outBtn" class="outb">Log out</button>`:'';const b=$('chgMe');if(b)b.onclick=()=>{$('whoSel').value=ME;gate('gWho')};const o=$('outBtn');if(o)o.onclick=signOut};
+const signOut=()=>{ME='';PRES=null;VA.hideOnline();try{localStorage.removeItem(LSK+'_me')}catch(e){}ROLE='';isAdmin=false;canManage=false;MYDEPT='';canWrite=false;DOCS={};SED=null;SDIRTY=false;$('tSet').hidden=true;try{pinReset()}catch(e){}if($('pinIn'))$('pinIn').value='';showWho();logout('You are logged out. Enter a PIN to sign in.')};
+const HRN=['Sreelatha Rajeev','Ahamad Rizy','Oussama Takieddine']; const admNames=()=>{const ids=(DEPTS.find(d=>d.id===MYDEPT)||{}).admins||[];return STAFF.filter(p=>ids.includes(p.id)&&current(p)).map(p=>p.name)};
+const fillWho=r=>{const tm=r==='admin'?(STAFF.filter(p=>p.id==='samir').length?STAFF.filter(p=>p.id==='samir'):[{name:'Samir Haidar',div:'Director'}]):r==='team'?TEAM.filter(p=>current(p)&&p.type!=='Temporary'&&p.id!=='samir'):[];const hr=r==='hr'?HRN:[];const tp=r==='temp'?TEMPS:r==='dadmin'?(TEMPS.length?TEMPS:admNames()):[];$('whoSel').innerHTML='<option value="">Select your name</option>'+DIVS.map(dv=>{const ps=tm.filter(p=>p.div===dv);return ps.length?`<optgroup label="${dv}">`+ps.map(p=>`<option>${esc(p.name)}</option>`).join('')+'</optgroup>':''}).join('')+(tp.length?'<optgroup label="'+(r==='dadmin'?'Department admin':'Temporary staff')+'">'+tp.map(n=>`<option>${esc(n)}</option>`).join('')+'</optgroup>':'')+(hr.length?'<optgroup label="HR (view only)">'+hr.map(n=>`<option>${esc(n)}</option>`).join('')+'</optgroup>':'');return tm.map(p=>p.name).concat(hr,tp)}; fillWho('');
+$('whoBtn').onclick=async()=>{const v=$('whoSel').value;if(!v)return;ME=v;try{localStorage.setItem(LSK+'_me',ME)}catch(e){}showWho();gate('');if(ROLE==='temp'||ROLE==='dadmin'){await loadData(true)}else call({action:'ping'}).catch(()=>{});mineFirst();renderAll()};
 const mineFirst=()=>{const me=ROLE==='temp'?TEAM.find(p=>p.id===MYID):TEAM.find(p=>p.name===ME);if(me)cur.p=me.id};
-const loadData=async(first)=>{try{const r=await call({action:'load'});if(!r.ok){if(r.err==='pin'){logout('Please enter the PIN.');return}if(r.err==='noaccess'){ME='';try{localStorage.removeItem('vts27_me')}catch(e){}logout('Your access to the schedule is turned off. Please contact Samir.');return}throw r}
-  ROLE=r.role;isAdmin=ROLE==='admin';canWrite=ROLE!=='hr';$('tSet').hidden=!isAdmin;document.querySelector('#tabs [data-v=summary]').hidden=ROLE==='temp';
+const loadData=async(first)=>{try{const r=await call({action:'load'});if(!r.ok){if(r.err==='pin'){logout('Please enter the PIN.');return}if(r.err==='noaccess'){ME='';try{localStorage.removeItem(LSK+'_me')}catch(e){}logout('Your access to the schedule is turned off. Please contact Samir.');return}throw r}
+  ROLE=r.role;isAdmin=ROLE==='admin';canManage=isAdmin||ROLE==='dadmin';canWrite=ROLE!=='hr';MYDEPT=r.dept||'';$('tSet').hidden=!canManage;if(r.cfg&&Array.isArray(r.cfg.depts)&&r.cfg.depts.length){DEPTS=r.cfg.depts;setDivs()}applyRoleUI();document.querySelector('#tabs [data-v=summary]').hidden=ROLE==='temp';
   if(r.needName){TEMPS=r.temps||[];return}
   if(ROLE==='temp'){MYID=r.me||''}else MYID='';
   if(r.cfg&&r.cfg.staff)applyStaff(r.cfg.staff);
-  if(ME&&ROLE!=='temp'&&!fillWho(ROLE).includes(ME)){ME='';try{localStorage.removeItem('vts27_me')}catch(e){}showWho();gate('gWho')}
+  if(ME&&ROLE!=='temp'&&!fillWho(ROLE).includes(ME)){ME='';try{localStorage.removeItem(LSK+'_me')}catch(e){}showWho();gate('gWho')}
   if(ROLE==='temp'&&location.hash==='#summary')show('person');
   if(!$('dRows').contains(document.activeElement)){DOCS=r.days||{};CFG={open:(r.cfg&&r.cfg.open)||{},hol:(r.cfg&&r.cfg.hol)||null};renderAll()}
-  ready=true;note('Live',true);banner('')}catch(e){note('Offline',false);if(first)banner('Can’t reach the schedule data right now. Please check your internet.')}};
-const start=async()=>{gate('');await loadData(true);if(!PIN)return;if(ROLE){const ok=fillWho(ROLE);if(ME&&!ok.includes(ME)){ME='';try{localStorage.removeItem('vts27_me')}catch(e){}}}if(!ME)gate('gWho');else{mineFirst();renderAll()}showWho();clearInterval(window._poll);window._poll=setInterval(()=>{if(!document.hidden)loadData(false);else if(ME)call({action:'ping'}).catch(()=>{})},20000)};
-$('pinForm').addEventListener('submit',async e=>{e.preventDefault();$('pinErr').textContent='Checking…';PIN=$('pinIn').value.trim();try{const r=await call({action:'login'});if(r.ok){try{localStorage.setItem('vts27_pin',PIN)}catch(x){}$('pinIn').value='';$('pinErr').textContent='';start()}else{$('pinErr').textContent='Wrong PIN, please try again.'}}catch(x){$('pinErr').textContent='No connection. Please try again.'}});
+  ready=true;note('Live',true);banner('');if(first&&ME&&(isAdmin||ROLE==='dadmin'))loadPinInfo()}catch(e){note('Offline',false);if(first)banner('Can’t reach the schedule data right now. Please check your internet.')}};
+const start=async()=>{gate('');await loadData(true);loadPinInfo();if(!PIN)return;if(ROLE){const ok=fillWho(ROLE);if(ME&&!ok.includes(ME)){ME='';try{localStorage.removeItem(LSK+'_me')}catch(e){}}
+ if(!ME&&ok.length===1&&(ROLE==='admin'||ROLE==='dadmin')){ME=ok[0];try{localStorage.setItem(LSK+'_me',ME)}catch(e){}if(ROLE==='dadmin')await loadData(true);else call({action:'ping'}).catch(()=>{})}}if(!ME)gate('gWho');else{mineFirst();renderAll()}showWho();clearInterval(window._poll);window._poll=setInterval(()=>{if(!document.hidden)loadData(false);else if(ME)call({action:'ping'}).catch(()=>{})},20000)};
+$('pinForm').addEventListener('submit',async e=>{e.preventDefault();$('pinErr').textContent='Checking…';PIN=$('pinIn').value.trim();try{const r=await call({action:'login'});if(r.ok){try{localStorage.setItem(LSK+'_pin',PIN)}catch(x){}$('pinIn').value='';$('pinErr').textContent='';start()}else{$('pinErr').textContent=r.err==='noadmin'?'No department admin is set yet for this PIN. Please contact Samir.':'Wrong PIN, please try again.'}}catch(x){$('pinErr').textContent='No connection. Please try again.'}});
 $('setupForm').addEventListener('submit',async e=>{e.preventDefault();const t=$('stTeam').value.trim(),a=$('stAdmin').value.trim();if(t.length<4||a.length<4||t===a){$('setupErr').textContent='Use at least 4 digits, and make the two PINs different.';return}
- try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'setup',team:t,admin:a})}).then(x=>x.json());if(r.ok){PIN=a;try{localStorage.setItem('vts27_pin',PIN)}catch(x){}start()}else $('setupErr').textContent='Setup was already done. Please use the PIN.'}catch(x){$('setupErr').textContent='No connection. Please try again.'}});
+ try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'setup',team:t,admin:a})}).then(x=>x.json());if(r.ok){PIN=a;try{localStorage.setItem(LSK+'_pin',PIN)}catch(x){}start()}else $('setupErr').textContent='Setup was already done. Please use the PIN.'}catch(x){$('setupErr').textContent='No connection. Please try again.'}});
 $('pinChange').addEventListener('submit',async e=>{e.preventDefault();const t=$('pcTeam').value.trim(),a=$('pcAdmin').value.trim(),hr=$('pcHr').value.trim(),tp=$('pcTemp').value.trim();if(!t&&!a&&!hr&&!tp)return;if([t,a,hr,tp].some(x=>x&&x.length<4)){toast('PINs need at least 4 digits');return}
  const v=[t,a,hr,tp].filter(Boolean);if(new Set(v).size!==v.length){toast('Each PIN must be different');return}
- try{const r=await call({action:'changePins',team:t||undefined,admin:a||undefined,hr:hr||undefined,temp:tp||undefined});if(r.ok){if(a){PIN=a;try{localStorage.setItem('vts27_pin',PIN)}catch(x){}}pinReset();toast('PINs saved. Share the new PIN with the people who use it.')}else toast(r.err==='same'?'Each PIN must be different':'Could not change PINs')}catch(x){toast('No connection')}});
+ try{const r=await call({action:'changePins',team:t||undefined,admin:a||undefined,hr:hr||undefined,temp:tp||undefined});if(r.ok){if(a){PIN=a;try{localStorage.setItem(LSK+'_pin',PIN)}catch(x){}}pinReset();loadPinInfo();toast('PINs saved. Share the new PIN with the people who use it.')}else toast(r.err==='same'?'Each PIN must be different':'Could not change PINs')}catch(x){toast('No connection')}});
+const SUB0=document.querySelector('.brand p').textContent;
+const applyRoleUI=()=>{const dn=(DEPTS.find(d=>d.id===MYDEPT)||{}).name;document.querySelector('.brand p').textContent=MYDEPT&&MYDEPT!=='projects'&&dn?`Vibes ${dn} · Samir@vibes.ae`:SUB0;
+ $('pinPanel').hidden=!isAdmin||(deptSel()&&!SEL.has('projects'));$('deptPanel').hidden=!isAdmin&&ROLE!=='dadmin';fillNaDiv();renderDeptBar()};
+const renderDeptBar=()=>{const b=$('deptBar');const on=ROLE==='admin'||ROLE==='hr';b.hidden=!on;if(!on)return;const all=!SEL.size;
+ b.innerHTML='<b>Departments</b><button data-dp="" aria-pressed="'+all+'">All</button>'+DEPTS.map(d=>`<button data-dp="${esc(d.id)}" aria-pressed="${!all&&SEL.has(d.id)}">${esc(d.name)}</button>`).join('')};
+$('deptBar').addEventListener('click',e=>{const x=e.target.closest('[data-dp]');if(!x)return;const id=x.dataset.dp;if(!id)SEL=new Set();else{SEL.has(id)?SEL.delete(id):SEL.add(id);if(SEL.size===DEPTS.length)SEL=new Set()}
+ try{localStorage.setItem(LSK+'_sel',JSON.stringify([...SEL]))}catch(z){}applyStaff(STAFF);if(!TEAM.find(p=>p.id===cur.p)&&TEAM[0])cur.p=TEAM[0].id;SED=null;SDIRTY=false;applyRoleUI();renderAll();if(isAdmin&&document.getElementById('vaHist'))VA.initHistory(HOPT())});
+let PINSET={};
+let PINV={};
+const pvCell=k=>PINV[k]?`<span class="pvcur">Now:<span class="pvv" data-pv="${esc(PINV[k])}">●●●●</span><button type="button" class="pvShow">Show</button></span>`:PINSET[k]?`<span class="pvcur"><span class="tag">set</span> <span style="color:var(--mut)">re-enter to see it</span></span>`:`<span class="pvcur"><span class="tag" style="background:#ffe1e1">not set yet</span></span>`;
+function renderCurPins(){const c=$('curPins');if(!c)return;if(!isAdmin){c.innerHTML='';return}const L=[['ADMIN','Super Admin (you)'],['TEAM','Projects full time'],['TMP','Projects temporary'],['HR','HR (view only)']];
+ const key=JSON.stringify([PINSET,PINV]);if(c.dataset.n===key)return;c.dataset.n=key;c.innerHTML='<b style="width:100%">Current PINs</b>'+L.map(([k,l])=>`<span><span class="k">${l}:</span> ${pvCell(k).replace('class="pvcur"','class="pvcur" style="display:inline-flex;margin:0"')}</span>`).join('')}
+const admCell=d=>{const ppl=STAFF.filter(p=>(d.divs||[]).includes(p.div)&&current(p)),a=d.admins||[],sel=ppl.filter(p=>a.includes(p.id)).map(p=>p.name);
+ if(!isAdmin)return sel.length?esc(sel.join(', ')):'<span style="color:var(--mut)">none</span>';
+ if(!ppl.length)return'<span style="color:var(--mut);font-size:13px">Add staff first</span>';
+ return`<div class="adm" data-admd="${esc(d.id)}"><button type="button" class="admBtn" aria-haspopup="listbox" aria-expanded="false"><span>${sel.length?esc(sel.join(', ')):'Choose admin'}</span><span aria-hidden="true">▾</span></button>
+ <div class="admList" role="listbox" aria-multiselectable="true" hidden>${ppl.map(p=>`<button type="button" role="option" class="admOpt" aria-selected="${a.includes(p.id)}" data-id="${esc(p.id)}"><span class="ck">${a.includes(p.id)?'✓':''}</span>${esc(p.name)}</button>`).join('')}</div>
+ ${sel.length?'':'<div class="admWarn">No admin chosen: the admin PIN won\'t open</div>'}</div>`};
+function renderDeptAdmin(){const da=ROLE==='dadmin';if(!isAdmin&&!da)return;
+ const ds=da?DEPTS.filter(d=>d.id===MYDEPT):DEPTS.filter(d=>d.id!=='projects'&&(!deptSel()||SEL.has(d.id)));$('dpForm').hidden=!ds.length;
+ const dn=(DEPTS.find(d=>d.id===MYDEPT)||{}).name||'';$('dpH2').textContent=da?dn+' PINs':'Department PINs';$('ndWrap').hidden=da;
+ if(da)$('dpIntro').innerHTML=`These are the 3 PINs of ${esc(dn)}. Press <b>Show</b> to see one. To change a PIN, type the new one and press <b>Save</b>, then share it only with the people who use it. Every PIN in the system must be different. If you change your own admin PIN, use the new one next time you log in. Samir can always see the current PINs.`;
+ const inp=(id,k)=>`<span class="pinw"><input id="${id}" class="dpin" type="password" inputmode="numeric" autocomplete="off" placeholder="New PIN" aria-label="New ${k}"><button type="button" class="pinEye" data-for="${id}">Show</button></span>`;
+ const key=ds.map(d=>d.id+':'+(d.admins||[]).join('+')).join()+JSON.stringify([PINSET,PINV])+ROLE+STAFF.length;if($('dpTable').dataset.n===key)return;$('dpTable').dataset.n=key;
+ const cell=(d,x,l)=>`<td><div class="pincell">${pvCell('D_'+d.id+'_'+x)}${inp('dp_'+d.id+'_'+x.toLowerCase(),d.name+' '+l+' PIN')}</div></td>`;
+ $('dpTable').innerHTML='<thead><tr><th>Department</th><th>Full time PIN</th><th>Temporary PIN</th><th>Department admin PIN</th><th>Department admins</th>'+(isAdmin?'<th></th>':'')+'</tr></thead><tbody>'+ds.map(d=>`<tr><td><b>${esc(d.name)}</b></td>${cell(d,'T','full time')}${cell(d,'P','temporary')}${cell(d,'A','department admin')}<td>${admCell(d)}</td>${isAdmin?`<td style="text-align:right"><button type="button" class="delD" data-deldept="${esc(d.id)}">Delete</button></td>`:''}</tr>`).join('')+'</tbody>';renderCurPins()}
+const loadPinInfo=async()=>{if(!isAdmin&&ROLE!=='dadmin')return;try{const r=await call({action:'pinInfo'});if(r.ok){PINSET=r.set||{};PINV=r.val||{};renderDeptAdmin();renderCurPins()}}catch(e){}};
+document.addEventListener('click',e=>{const b=e.target.closest('.pvShow');if(!b)return;const v=b.parentNode.querySelector('.pvv');if(!v)return;const s=b.textContent==='Show';v.textContent=s?v.dataset.pv:'●●●●';b.textContent=s?'Hide':'Show'});
+$('dpTable').addEventListener('click',e=>{const b=e.target.closest('.pinEye');if(!b)return;const i=$(b.dataset.for),s=i.type==='password';i.type=s?'text':'password';b.textContent=s?'Hide':'Show'});
+const ask=(t,p,yes)=>new Promise(res=>{$('cfmT').textContent=t;$('cfmP').textContent=p;$('cfmYes').textContent=yes||'Yes, delete';$('cfmYes').style.display=yes===false?'none':'';$('cfmNo').textContent=yes===false?'OK':'Cancel';$('cfm').hidden=false;$('cfmNo').focus();
+ const done=v=>{$('cfm').hidden=true;$('cfmYes').onclick=$('cfmNo').onclick=null;res(v)};$('cfmYes').onclick=()=>done(true);$('cfmNo').onclick=()=>done(false)});
+$('dpTable').addEventListener('click',async e=>{const b=e.target.closest('[data-deldept]');if(!b||!isAdmin)return;const d=DEPTS.find(x=>x.id===b.dataset.deldept);if(!d)return;
+ const n=STAFF.filter(p=>(d.divs||[]).includes(p.div)).length;
+ if(n){await ask(`${d.name} can't be deleted yet`,`It still has ${n} ${n===1?'person':'people'} in its staff list. Move them to another department or remove them first, so nobody's days or balances are lost.`,false);return}
+ if(!await ask(`Delete the ${d.name} department?`,`Its PINs will stop working straight away and it will disappear from the Departments bar and Settings. Public holidays and the other departments are not affected. This can't be undone.`))return;
+ b.disabled=true;b.textContent='Deleting…';try{const r=await call({action:'delDept',id:d.id});if(r.ok){DEPTS=r.depts;setDivs();SEL.delete(d.id);try{localStorage.setItem(LSK+'_sel',JSON.stringify([...SEL]))}catch(z){}applyStaff(STAFF);applyRoleUI();loadPinInfo();renderAll();toast(d.name+' deleted.')}
+ else{b.disabled=false;b.textContent='Delete';if(r.err==='staff')await ask(`${d.name} can't be deleted yet`,`It still has ${r.n} people in its staff list. Move or remove them first.`,false);else toast('Could not delete the department')}}catch(x){b.disabled=false;b.textContent='Delete';toast('No connection')}});
+const admClose=()=>document.querySelectorAll('.admList').forEach(l=>{l.hidden=true;l.previousElementSibling.setAttribute('aria-expanded','false')});
+document.addEventListener('click',e=>{if(!e.target.closest('.adm'))admClose()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')admClose()});const admPos=l=>{const rc=l.previousElementSibling.getBoundingClientRect();if(rc.bottom<0||rc.top>innerHeight){admClose();return}const below=innerHeight-rc.bottom-10,above=rc.top-10,up=below<220&&above>below,room=Math.max(140,Math.min(300,up?above:below));
+ l.style.maxHeight=room+'px';l.style.left=rc.left+'px';if(up){l.style.top='auto';l.style.bottom=(innerHeight-rc.top+4)+'px'}else{l.style.bottom='auto';l.style.top=(rc.bottom+4)+'px'}};
+const admPlace=()=>document.querySelectorAll('.admList:not([hidden])').forEach(admPos);window.addEventListener('scroll',admPlace,true);window.addEventListener('resize',admPlace);
+$('dpTable').addEventListener('click',async e=>{const bt=e.target.closest('.admBtn');if(bt){const l=bt.nextElementSibling,open=l.hidden;admClose();if(open){l.style.cssText=`position:fixed;right:auto;width:${Math.max(bt.getBoundingClientRect().width,220)}px`;l.hidden=false;admPos(l)}l.hidden=!open;bt.setAttribute('aria-expanded',String(open));return}
+ const o=e.target.closest('.admOpt');if(!o||!isAdmin)return;const box=o.closest('.adm'),id=box.dataset.admd;o.setAttribute('aria-selected',String(o.getAttribute('aria-selected')!=='true'));o.querySelector('.ck').textContent=o.getAttribute('aria-selected')==='true'?'✓':'';
+ const ids=[...box.querySelectorAll('.admOpt[aria-selected=true]')].map(x=>x.dataset.id);box.querySelector('.admBtn span').textContent='Saving…';
+ try{const r=await call({action:'setDeptAdmins',id,admins:ids});if(r.ok){DEPTS=r.depts;setDivs();toast((r.names&&r.names.length?r.names.join(', '):'Nobody')+' set as '+((DEPTS.find(d=>d.id===id)||{}).name||'')+' admin'+(r.names&&r.names.length>1?'s':'')+'.')}else toast('Could not save the department admins')}catch(x){toast('No connection')}
+ $('dpTable').dataset.n='';renderDeptAdmin();const nb=document.querySelector(`.adm[data-admd="${id}"]`);if(nb)nb.querySelector('.admBtn').click()});
+$('dpClr').addEventListener('click',()=>document.querySelectorAll('.dpin').forEach(x=>{x.value='';x.type='password'}));
+$('dpForm').addEventListener('submit',async e=>{e.preventDefault();const dp={},v=[];DEPTS.filter(d=>d.id!=='projects'&&(ROLE!=='dadmin'||d.id===MYDEPT)).forEach(d=>{const g=k=>($('dp_'+d.id+'_'+k)||{}).value?.trim()||'';const x={t:g('t'),p:g('p'),a:g('a')};if(x.t||x.p||x.a){dp[d.id]={t:x.t||undefined,p:x.p||undefined,a:x.a||undefined};v.push(x.t,x.p,x.a)}});
+ const f=v.filter(Boolean);if(!f.length)return;if(f.some(x=>x.length<4)){toast('PINs need at least 4 digits');return}if(new Set(f).size!==f.length){toast('Each PIN must be different');return}
+ try{const r=await call({action:'changePins',dpins:dp});if(r.ok){if(ROLE==='dadmin'&&dp[MYDEPT]&&dp[MYDEPT].a){PIN=dp[MYDEPT].a;try{localStorage.setItem(LSK+'_pin',PIN)}catch(z){}}document.querySelectorAll('.dpin').forEach(x=>{x.value='';x.type='password'});toast('PINs saved. Share each PIN only with the people who use it.');loadPinInfo()}else toast(r.err==='same'?'That PIN can\'t be used. Please choose another PIN.':'Could not save the PINs')}catch(x){toast('No connection')}});
+$('ndForm').addEventListener('submit',async e=>{e.preventDefault();const n=$('ndName').value.trim().replace(/\s+/g,' ');const msg=t=>{$('ndMsg').textContent=t;toast(t)};if(!n){msg('Type the department name first, then press Add department.');$('ndName').focus();return}
+ const bt=$('ndForm').querySelector('button');bt.disabled=true;bt.textContent='Adding…';msg('Adding '+n+'…');
+ try{const r=await call({action:'addDept',name:n});if(r.ok){DEPTS=r.depts;setDivs();$('ndName').value='';applyRoleUI();loadPinInfo();renderAll();msg(n+' added. It is now in the Departments bar. Set its PINs in the table above.')}else msg(r.err==='name'?'"'+n+'" is already used as a department or division name. Please use another name.':'Could not add the department. Please try again.')}catch(x){msg('No connection. Please try again.')}finally{bt.disabled=false;bt.textContent='Add department'}});
 window.VTS={team:()=>TEAM,stats,loadData,cur,renderPerson,renderDays};
 (async()=>{if(PIN){start();return}try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'status'})}).then(x=>x.json());gate(r.setup?'gSetup':'gPin')}catch(e){gate('gPin');$('pinErr').textContent='No connection right now.'}})();
 }
@@ -835,7 +909,39 @@ window.VTS={team:()=>TEAM,stats,loadData,cur,renderPerson,renderDays};
  #sum td:first-child,#sum th:first-child{text-align:left;white-space:nowrap}#sum td:first-child .lnk{text-align:left;font-size:14px}
 }
 #v-settings .pcg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 12px;align-items:end}#v-settings .pcg label{font-size:13px;color:var(--mut);display:flex;flex-direction:column;gap:4px}
-.pinw{display:flex;gap:6px}.pinw input{flex:1;min-width:0}.pinEye{flex:none;min-height:40px;padding:0 12px;font-size:13px}
+.pinw{display:flex;gap:6px}
+.deptbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:10px clamp(16px,2.2vw,40px) 0;color:#cfd5d8;font-size:13px}
+.deptbar b{margin-right:4px;font-weight:600}
+.curpins{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0 0 14px;font-size:14px}
+.curpins span.k{color:var(--mut)}
+.pvv{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;letter-spacing:1px;margin:0 4px}
+.pvShow{min-height:28px;padding:0 10px;font-size:12px}
+.pvcur{display:flex;align-items:center;gap:4px;margin-bottom:6px;font-size:13px}
+.cfm{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:200;padding:16px}
+.cfmb{background:#fff;color:#0b0b0b;border-radius:16px;padding:22px;max-width:440px;width:100%}
+.cfmb h3{margin:0 0 8px;font-size:18px}.cfmb p{margin:0 0 16px;font-size:14px;line-height:1.5}
+.cfmx{display:flex;gap:8px;justify-content:flex-end}
+#ndWrap[hidden],#cfm[hidden],#deptBar[hidden],#hForm[hidden],#hNote[hidden],#deptPanel[hidden],#pinPanel[hidden]{display:none!important}
+.deptbar button{min-height:32px;padding:0 12px;border-radius:999px;font-size:13px;background:transparent;color:#cfd5d8;border:1px solid #4a5257}
+.deptbar button[aria-pressed=true]{background:var(--pu);border-color:var(--pu);color:#fff}
+#dpTable{width:100%;border-collapse:collapse}
+#dpTable th{font-size:12px;text-align:left;color:var(--mut);font-weight:600;padding:6px 10px;border-bottom:1px solid var(--line)}
+#dpTable td{vertical-align:middle;padding:10px;border-bottom:1px solid var(--line)}
+#dpTable .pincell{display:flex;flex-direction:column;gap:6px;min-width:170px}
+#dpTable .pincell .pvcur{margin:0;min-height:28px}
+#dpTable .pincell .pinw input{width:110px;min-width:0;min-height:34px;padding:0 8px;font-size:14px}
+#dpTable .pincell .pinEye{min-height:34px;padding:0 10px;font-size:12px}
+.delD{min-height:30px;padding:0 10px;font-size:12px;color:#c00;border:1px solid #e3a5a5;background:#fff;border-radius:8px}
+.adm{position:relative;min-width:200px}
+.admBtn{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:36px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:14px;text-align:left}
+.admBtn span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.admList{position:absolute;z-index:50;top:calc(100% + 4px);left:0;right:0;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.14);padding:4px;max-height:260px;overflow:auto}
+.admList[hidden]{display:none}
+.admOpt{display:flex;align-items:center;gap:8px;width:100%;min-height:34px;padding:0 8px;border:0;background:transparent;border-radius:6px;font-size:14px;text-align:left}
+.admOpt:hover{background:var(--bg)}
+.admOpt[aria-selected=true]{font-weight:600}
+.admOpt .ck{width:16px;color:var(--pu);font-weight:700}
+.admWarn{color:#c00;font-size:12px;margin-top:4px}.pinw input{flex:1;min-width:0}.pinEye{flex:none;min-height:40px;padding:0 12px;font-size:13px}
 .pcb{grid-column:1/-1;display:flex;gap:8px}@media(max-width:800px){#v-settings .pcg{grid-template-columns:1fr 1fr}}@media(max-width:480px){#v-settings .pcg{grid-template-columns:1fr}}
 .stt td{padding:4px}.stt select[data-sf=div]{min-width:128px}.stt select[data-sf=type]{min-width:122px}.stt select[data-sf=g]{min-width:118px}.stt input[type=date]{min-width:150px}.stt input,.stt select{min-height:36px;font-size:14px;width:100%}.stt .sdv td{background:#0b0b0b;color:var(--li);font-weight:800;font-size:12px;padding:6px 8px}.stt tr.gone td{opacity:.6}
 .stt td.acc{white-space:nowrap}.stt td.acc input{width:auto;min-height:0}.stt .rm{min-height:32px;font-size:13px}
