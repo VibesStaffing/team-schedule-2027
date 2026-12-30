@@ -55,8 +55,8 @@ function readDays_() {
 const DEPTS0 = [
   { id: 'projects', name: 'Projects', divs: ['Director', 'HO', 'FOH AUH', 'FOH DXB', 'Hospitality', 'TA'] },
   { id: 'finance', name: 'Finance', divs: ['Finance'] },
-  { id: 'cpt', name: 'CPT', divs: ['CPT'] },
-  { id: 'admin', name: 'Admin', divs: ['Admin'] }
+  { id: 'cpt', name: 'CPT', divs: ['CPT'], admins: ['khater'] },
+  { id: 'admin', name: 'Admin', divs: ['Admin'], admins: ['jackie'] }
 ];
 // People added once when the departments are switched on (first names only; department admins can complete the details)
 const DSEED = [
@@ -79,6 +79,12 @@ function readCfg_() {
     writeCfg_('depts', c.depts || DEPTS0);
     writeCfg_('staff', cleanStaff_(base.concat(DSEED.filter(x => !have[x.id]))));
     writeCfg_('deptSeeded', true);
+    c = readCfgRaw_();
+  }
+  if (!c.adminSeeded && Array.isArray(c.depts)) {
+    const def = { cpt: ['khater'], admin: ['jackie'] };
+    writeCfg_('depts', c.depts.map(d => d.admins ? d : Object.assign({}, d, { admins: def[d.id] || [] })));
+    writeCfg_('adminSeeded', true);
     c = readCfgRaw_();
   }
   return { open: c.open || {}, hol: c.hol || null, staff: Array.isArray(c.staff) && c.staff.length ? c.staff : SEED, depts: Array.isArray(c.depts) && c.depts.length ? c.depts : DEPTS0 };
@@ -175,6 +181,14 @@ function doPost0_(e) {
   const info = { role, dept, deptName: dept ? deptName_(depts, dept) : '' };
   const mine = dept ? forDept_(cfg, dept) : null;
   let me = null;
+  if (role === 'dadmin') {
+    // The department admin PIN works only for the people Samir ticked as that department's admins
+    const ids = (depts.find(x => x.id === dept) || {}).admins || [];
+    const names = mine.staff.filter(x => ids.indexOf(x.id) >= 0 && current_(x)).map(x => x.name);
+    if (!names.length) { Utilities.sleep(800); return out_({ ok: false, err: 'noadmin' }); }
+    if (r.action === 'login' || (r.action === 'load' && !r.by)) return out_(Object.assign({ ok: true, needName: true, temps: names }, info));
+    if (names.indexOf(String(r.by || '')) < 0) return out_({ ok: false, err: 'noaccess' });
+  }
   if (role === 'temp') {
     const temps = mine.staff.filter(x => x.type === 'Temporary' && current_(x));
     if (r.action === 'login' || (r.action === 'load' && !r.by)) return out_(Object.assign({ ok: true, needName: true, temps: temps.map(x => x.name) }, info));
@@ -264,6 +278,16 @@ function doPost0_(e) {
       const set = {}, val = {}; keys.forEach(k => { set[k] = !!P.getProperty(k); const v = P.getProperty('PV_' + k); if (v && set[k]) val[k] = v; });
       return out_({ ok: true, set, val });
     }
+    if (r.action === 'setDeptAdmins') {
+      if (role !== 'admin') return out_({ ok: false, err: 'admin' });
+      const d = depts.find(x => x.id === String(r.id || ''));
+      if (!d || d.id === 'projects') return out_({ ok: false, err: 'bad' });
+      const ok = forDept_(cfg, d.id).ids, list = (Array.isArray(r.admins) ? r.admins : []).map(String).filter((x, i, a) => ok.indexOf(x) >= 0 && a.indexOf(x) === i);
+      const nd = depts.map(x => x.id === d.id ? Object.assign({}, x, { admins: list }) : x); writeCfg_('depts', nd);
+      const nm = cfg.staff.filter(x => list.indexOf(x.id) >= 0).map(x => x.name);
+      sheet_('Change log', LH).appendRow([new Date(), r.by || '', 'Departments', '', '', '', '', d.name + ' admins: ' + (nm.join(', ') || 'none')]);
+      return out_({ ok: true, depts: nd, names: nm });
+    }
     if (r.action === 'addDept') {
       if (role !== 'admin') return out_({ ok: false, err: 'admin' });
       const name = String(r.name || '').trim().slice(0, 30), id = name.toLowerCase().replace(/[^a-z]/g, '').slice(0, 20);
@@ -311,6 +335,7 @@ function actDesc_(r, j) {
   if (r.action === 'import') return 'Imported schedule data';
   if (r.action === 'addDept') return 'Added department: ' + String(r.name || '').slice(0, 30);
   if (r.action === 'delDept') return 'Deleted department: ' + String(r.id || '').slice(0, 30);
+  if (r.action === 'setDeptAdmins') return 'Department admins of ' + String(r.id || '') + ': ' + (j && j.names ? j.names.join(', ') || 'none' : '');
   if (r.action === 'reportKey') return r.off ? 'Turned off the report key' : 'Created a new report key';
   return r.action;
 }
