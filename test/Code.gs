@@ -257,6 +257,18 @@ function doPost0_(e) {
       sheet_('Change log', LH).appendRow([new Date(), r.by || '', 'Departments', '', '', '', '', 'Added department: ' + name]);
       return out_({ ok: true, depts: nd });
     }
+    if (r.action === 'delDept') {
+      if (role !== 'admin') return out_({ ok: false, err: 'admin' });
+      const d = depts.find(x => x.id === String(r.id || ''));
+      if (!d || d.id === 'projects') return out_({ ok: false, err: 'bad' });
+      // Safety rule: only an empty department can be deleted (nobody's days or balances can be lost)
+      const n = cfg.staff.filter(x => (d.divs || []).indexOf(x.div) >= 0).length;
+      if (n) return out_({ ok: false, err: 'staff', n: n });
+      const nd = depts.filter(x => x.id !== d.id); writeCfg_('depts', nd);
+      ['T', 'P', 'A'].forEach(k => P.deleteProperty('D_' + d.id + '_' + k));
+      sheet_('Change log', LH).appendRow([new Date(), r.by || '', 'Departments', '', '', '', '', 'Deleted department: ' + d.name]);
+      return out_({ ok: true, depts: nd });
+    }
     if (r.action === 'import') {
       if (role !== 'admin') return out_({ ok: false, err: 'admin' });
       const s = sheet_('Days', DH); const v = s.getDataRange().getValues(); const idx = {}; for (let i = 1; i < v.length; i++) idx[v[i][0]] = i + 1;
@@ -283,6 +295,7 @@ function actDesc_(r, j) {
   if (r.action === 'changePins') return 'Changed PINs';
   if (r.action === 'import') return 'Imported schedule data';
   if (r.action === 'addDept') return 'Added department: ' + String(r.name || '').slice(0, 30);
+  if (r.action === 'delDept') return 'Deleted department: ' + String(r.id || '').slice(0, 30);
   if (r.action === 'reportKey') return r.off ? 'Turned off the report key' : 'Created a new report key';
   return r.action;
 }

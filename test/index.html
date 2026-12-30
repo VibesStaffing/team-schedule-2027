@@ -54,6 +54,7 @@ header{background:#0b0b0b;color:#fff}
 <div class="hd"><div class="brand"><div class="mark">V</div><div><h1>Team Schedule 2027 <span style="background:#ff9f1a;color:#000;font-size:12px;padding:2px 8px;border-radius:999px;vertical-align:middle">TEST – departments</span></h1><p>Vibes Project Delivery · Samir@vibes.ae</p></div></div>
 <div class="who"><span class="whoami" id="whoami"></span><span class="dot" id="live"></span><span id="status">Connecting…</span><span id="vaOnWrap"></span></div></div>
 <div id="deptBar" class="deptbar" hidden></div>
+<div id="cfm" class="cfm" hidden role="dialog" aria-modal="true" aria-labelledby="cfmT"><div class="cfmb"><h3 id="cfmT"></h3><p id="cfmP"></p><div class="cfmx"><button type="button" id="cfmNo">Cancel</button><button type="button" id="cfmYes" style="background:#c00;color:#fff;border-color:#c00">Yes, delete</button></div></div></div>
 <nav class="tabs" role="tablist" id="tabs"><button role="tab" data-v="plan" aria-selected="true">Original schedule</button><button role="tab" data-v="summary" aria-selected="false">Summary</button><button role="tab" data-v="person" aria-selected="false">Personal calendars</button><button role="tab" data-v="team" aria-selected="false">Team month view</button><button role="tab" data-v="sat" aria-selected="false">Saturdays</button><button role="tab" data-v="att" aria-selected="false">HR attendance</button><button role="tab" data-v="settings" aria-selected="false" id="tSet" hidden>Settings</button></nav>
 </div></header>
 <div class="wrap"><div class="banner" id="banner"></div></div>
@@ -830,9 +831,17 @@ let PINSET={};
 function renderDeptAdmin(){if(!isAdmin)return;const ds=DEPTS.filter(d=>d.id!=='projects'&&(!deptSel()||SEL.has(d.id)));$('dpForm').hidden=!ds.length;const st=k=>PINSET[k]?'<span class="tag">set</span>':'<span class="tag" style="background:#ffe1e1">not set yet</span>';
  const inp=(id,k)=>`<span class="pinw"><input id="${id}" class="dpin" type="password" inputmode="numeric" autocomplete="off" aria-label="${k}"><button type="button" class="pinEye" data-for="${id}">Show</button></span>`;
  if($('dpTable').dataset.n===ds.map(d=>d.id).join()+JSON.stringify(PINSET))return;$('dpTable').dataset.n=ds.map(d=>d.id).join()+JSON.stringify(PINSET);
- $('dpTable').innerHTML='<thead><tr><th>Department</th><th>Full time PIN</th><th>Temporary PIN</th><th>Department admin PIN</th></tr></thead><tbody>'+ds.map(d=>`<tr><td><b>${esc(d.name)}</b></td><td>${inp('dp_'+d.id+'_t',d.name+' full time PIN')} ${st('D_'+d.id+'_T')}</td><td>${inp('dp_'+d.id+'_p',d.name+' temporary PIN')} ${st('D_'+d.id+'_P')}</td><td>${inp('dp_'+d.id+'_a',d.name+' department admin PIN')} ${st('D_'+d.id+'_A')}</td></tr>`).join('')+'</tbody>'}
+ $('dpTable').innerHTML='<thead><tr><th>Department</th><th>Full time PIN</th><th>Temporary PIN</th><th>Department admin PIN</th><th></th></tr></thead><tbody>'+ds.map(d=>`<tr><td><b>${esc(d.name)}</b></td><td>${inp('dp_'+d.id+'_t',d.name+' full time PIN')} ${st('D_'+d.id+'_T')}</td><td>${inp('dp_'+d.id+'_p',d.name+' temporary PIN')} ${st('D_'+d.id+'_P')}</td><td>${inp('dp_'+d.id+'_a',d.name+' department admin PIN')} ${st('D_'+d.id+'_A')}</td><td><button type="button" class="rm" data-deldept="${esc(d.id)}" style="color:#c00;border-color:#e3a5a5">Delete</button></td></tr>`).join('')+'</tbody>'}
 const loadPinInfo=async()=>{if(!isAdmin)return;try{const r=await call({action:'pinInfo'});if(r.ok){PINSET=r.set||{};renderDeptAdmin()}}catch(e){}};
 $('dpTable').addEventListener('click',e=>{const b=e.target.closest('.pinEye');if(!b)return;const i=$(b.dataset.for),s=i.type==='password';i.type=s?'text':'password';b.textContent=s?'Hide':'Show'});
+const ask=(t,p,yes)=>new Promise(res=>{$('cfmT').textContent=t;$('cfmP').textContent=p;$('cfmYes').textContent=yes||'Yes, delete';$('cfmYes').style.display=yes===false?'none':'';$('cfmNo').textContent=yes===false?'OK':'Cancel';$('cfm').hidden=false;$('cfmNo').focus();
+ const done=v=>{$('cfm').hidden=true;$('cfmYes').onclick=$('cfmNo').onclick=null;res(v)};$('cfmYes').onclick=()=>done(true);$('cfmNo').onclick=()=>done(false)});
+$('dpTable').addEventListener('click',async e=>{const b=e.target.closest('[data-deldept]');if(!b||!isAdmin)return;const d=DEPTS.find(x=>x.id===b.dataset.deldept);if(!d)return;
+ const n=STAFF.filter(p=>(d.divs||[]).includes(p.div)).length;
+ if(n){await ask(`${d.name} can't be deleted yet`,`It still has ${n} ${n===1?'person':'people'} in its staff list. Move them to another department or remove them first, so nobody's days or balances are lost.`,false);return}
+ if(!await ask(`Delete the ${d.name} department?`,`Its PINs will stop working straight away and it will disappear from the Departments bar and Settings. Public holidays and the other departments are not affected. This can't be undone.`))return;
+ b.disabled=true;b.textContent='Deleting…';try{const r=await call({action:'delDept',id:d.id});if(r.ok){DEPTS=r.depts;setDivs();SEL.delete(d.id);try{localStorage.setItem(LSK+'_sel',JSON.stringify([...SEL]))}catch(z){}applyStaff(STAFF);applyRoleUI();loadPinInfo();renderAll();toast(d.name+' deleted.')}
+ else{b.disabled=false;b.textContent='Delete';if(r.err==='staff')await ask(`${d.name} can't be deleted yet`,`It still has ${r.n} people in its staff list. Move or remove them first.`,false);else toast('Could not delete the department')}}catch(x){b.disabled=false;b.textContent='Delete';toast('No connection')}});
 $('dpClr').addEventListener('click',()=>document.querySelectorAll('.dpin').forEach(x=>{x.value='';x.type='password'}));
 $('dpForm').addEventListener('submit',async e=>{e.preventDefault();const dp={},v=[];DEPTS.filter(d=>d.id!=='projects').forEach(d=>{const g=k=>($('dp_'+d.id+'_'+k)||{}).value?.trim()||'';const x={t:g('t'),p:g('p'),a:g('a')};if(x.t||x.p||x.a){dp[d.id]={t:x.t||undefined,p:x.p||undefined,a:x.a||undefined};v.push(x.t,x.p,x.a)}});
  const f=v.filter(Boolean);if(!f.length)return;if(f.some(x=>x.length<4)){toast('PINs need at least 4 digits');return}if(new Set(f).size!==f.length){toast('Each PIN must be different');return}
@@ -876,7 +885,11 @@ window.VTS={team:()=>TEAM,stats,loadData,cur,renderPerson,renderDays};
 .pinw{display:flex;gap:6px}
 .deptbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:10px clamp(16px,2.2vw,40px) 0;color:#cfd5d8;font-size:13px}
 .deptbar b{margin-right:4px;font-weight:600}
-#deptBar[hidden],#hForm[hidden],#hNote[hidden],#deptPanel[hidden],#pinPanel[hidden]{display:none!important}
+.cfm{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:200;padding:16px}
+.cfmb{background:#fff;color:#0b0b0b;border-radius:16px;padding:22px;max-width:440px;width:100%}
+.cfmb h3{margin:0 0 8px;font-size:18px}.cfmb p{margin:0 0 16px;font-size:14px;line-height:1.5}
+.cfmx{display:flex;gap:8px;justify-content:flex-end}
+#cfm[hidden],#deptBar[hidden],#hForm[hidden],#hNote[hidden],#deptPanel[hidden],#pinPanel[hidden]{display:none!important}
 .deptbar button{min-height:32px;padding:0 12px;border-radius:999px;font-size:13px;background:transparent;color:#cfd5d8;border:1px solid #4a5257}
 .deptbar button[aria-pressed=true]{background:var(--pu);border-color:var(--pu);color:#fff}
 #dpTable input{width:100%;min-width:110px}.pinw input{flex:1;min-width:0}.pinEye{flex:none;min-height:40px;padding:0 12px;font-size:13px}
