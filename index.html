@@ -470,8 +470,9 @@ $('legend').innerHTML=legendHtml;$('legend2').innerHTML=legendHtml;$('legend3').
 /* summary */
 const gTxt=g=>g==='S'?'Working every Sat':g==='5'?'5 days (Sat & Sun off)':'Group '+g;const gLong=g=>g==='S'?'working every Saturday':g==='5'?'working 5 days (Sat & Sun off)':'Group '+g;
 const ptags=p=>(p.type==='Temporary'?' <span class="tag tmp">Temp</span>':'')+(p.to&&p.to<TODK?` <span class="tag lft">Left ${fmtK(p.to)}</span>`:p.to?` <span class="tag lft">Last day ${fmtK(p.to)}</span>`:'')+((p.from||'2027-01-01')>'2027-01-01'?` <span class="tag">From ${fmtK(p.from)}</span>`:'');
-const divOpts='<option value="">All divisions</option>'+DIVS.map(d=>`<option>${d}</option>`).join('');
-$('sDiv').innerHTML=divOpts;$('tDiv').innerHTML=divOpts;$('pDiv').innerHTML=divOpts;
+// Division filters list only the divisions of the people this login can see (e.g. CPT sees only CPT)
+const fillDivOpts=()=>{const ds=DIVS.filter(d=>TEAM.some(p=>p.div===d));const html='<option value="">All divisions</option>'+ds.map(d=>`<option>${esc(d)}</option>`).join('');
+ ['sDiv','tDiv','pDiv'].forEach(id=>{const s=$(id);if(!s||s.dataset.o===html)return;const v=s.value;s.innerHTML=html;s.dataset.o=html;s.value=ds.includes(v)?v:''})};fillDivOpts();
 const renderSummary=()=>{
  const all=TEAM.map(p=>({p,s:stats(p)}));const nowT=TEAM.filter(p=>!(p.to&&p.to<TODK));
  const tot=all.reduce((a,x)=>a+x.s.bal,0),al=all.reduce((a,x)=>a+x.s.al,0),sk=all.reduce((a,x)=>a+x.s.sk,0),on=all.reduce((a,x)=>a+x.s.on,0),onp=all.reduce((a,x)=>a+x.s.onp,0),op=all.reduce((a,x)=>a+x.s.op,0);
@@ -573,7 +574,7 @@ const renderSats=()=>{const li=r=>`<li><span>${esc(r.p.name)}</span>${r.x.s!==r.
 const renderPlan=()=>{const pm=+$('pMon').value,f=$('pDiv').value;let h='<tr><th style="text-align:left;padding:4px 8px">Name</th>';for(let dd=1;dd<=dim(pm);dd++){const w=new Date(2027,pm,dd).getDay();h+=`<th class="${w===6?'sat':''}">${DN[w][0]}<br>${dd}</th>`}h+='</tr>';let lastDv='';
  TEAM.filter(p=>(!f||p.div===f)&&empM(p,pm)).forEach(p=>{if(p.div!==lastDv){lastDv=p.div;h+=`<tr class="sep"><td colspan="${dim(pm)+1}"><span class="dvl">${p.div}</span></td></tr>`}h+=`<tr><td class="n">${esc(p.name)}</td>`;for(let dd=1;dd<=dim(pm);dd++){const s=defStatus(p,pm,dd);h+=`<td class="c ${s}" title="${esc(p.name)} ${dd} ${MN[pm]}: ${ST[s]} (plan)">${SH[s]}</td>`}h+='</tr>'});$('pg').innerHTML=h};
 ['pMon','pDiv'].forEach(id=>$(id).addEventListener('change',renderPlan));renderSatPick();
-const renderAll=()=>{if(ROLE==='temp'&&MYID)cur.p=MYID;renderSummary();renderPerson();renderTeam();renderPlan();renderSats();renderSettings();renderStaff();if(typeof renderAtt==='function')renderAtt()};
+const renderAll=()=>{fillDivOpts();if(ROLE==='temp'&&MYID)cur.p=MYID;renderSummary();renderPerson();renderTeam();renderPlan();renderSats();renderSettings();renderStaff();if(typeof renderAtt==='function')renderAtt()};
 
 /* saving */
 const note=(t,on)=>{$('status').textContent=t;$('live').className='dot'+(on?' on':'')};
