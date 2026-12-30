@@ -680,8 +680,8 @@ const EXPORTS={
 /* ---------- HR attendance sheet (VE/HR/FRM/026) ---------- */
 const JSZ='https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js',TPL='hr-attendance-template.xlsx?v=1';
 const attCode=(p,m,d)=>{if(!emp(p,m,d))return'';return HRC[day(p,m,d).s]||''};
-const attSection=p=>p.div==='Finance'?'':p.div==='Director'?'Project Delivery':'Project Delivery - '+p.div;
-const attHOS=p=>p.div==='Finance'?'':'Samir Haidar';
+const attSection=p=>deptOf(p)!=='projects'?'':p.div==='Director'?'Project Delivery':'Project Delivery - '+p.div;
+const attHOS=p=>deptOf(p)!=='projects'?'':'Samir Haidar';
 const myRec=()=>ROLE==='temp'?TEAM.find(p=>p.id===MYID):TEAM.find(p=>p.name===ME);
 const attAll=()=>isAdmin||ROLE==='hr'||ROLE==='dadmin';
 const attOpts=()=>{const m=+$('aMon').value,inM=p=>empM(p,m);const o=[];
