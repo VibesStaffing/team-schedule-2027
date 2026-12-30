@@ -664,7 +664,7 @@ const EXPORTS={
    doc.autoTable({...TB,startY:y2+2.5,head:[['Date','Day','Original','Status','Pending','Note']],body:monRows(p,m).map(r=>[r[0],r[1],r[2],r[3],pvTxt(r[4]),r[5]||r[6]]),styles:{...TB.styles,fontSize:7,cellPadding:1.1},columnStyles:{5:{cellWidth:55}}})}
   await saveFile(`${p.name.replace(/\s+/g,'_')}_Schedule_2027_${stamp()}.pdf`,doc.output('blob'))},
  'sat-xlsx':async()=>{if(!selSat.size){toast('Select at least one Saturday');return}await load(XL);const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws(['Saturday','Division','Name','Plan','Now (if changed)'],satRows(),[20,12,22,10,28]),'Saturdays');await saveFile(`Vibes_Saturdays_2027_${stamp()}.xlsx`,wbOut(wb))},
- 'sat-pdf':async()=>{if(!selSat.size){toast('Select at least one Saturday');return}const doc=await pdfDoc();let y=pdfHead(doc,'Saturdays 2027 · Working and OFF');y=pdfLegend(doc,y);
+ 'sat-pdf':async()=>{if(!selSat.size){toast('Select at least one Saturday');return}const doc=await pdfDoc();let y=pdfHead(doc,'Saturdays 2027 · Working and OFF');
   [...selSat].sort((a,b)=>a-b).forEach((i,n)=>{const[m,d]=sats[i];if(n){y=doc.lastAutoTable.finalY+10;if(y>250){doc.addPage();y=18}}doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text(`Saturday ${fmtD(m,d)}`,10,y);
    const body=[];DIVS.forEach(dv=>{const ps=TEAM.filter(p=>p.div===dv&&emp(p,m,d));if(!ps.length)return;const w=ps.filter(p=>isWork(defStatus(p,m,d))),o=ps.filter(p=>!isWork(defStatus(p,m,d)));const nm=p=>{const x=day(p,m,d),or=defStatus(p,m,d);return p.name+(x.s!==or?` (now: ${ST[x.s]})`:'')};body.push([dv,w.map(nm).join('\n')||'-',o.map(nm).join('\n')||'-'])});
    doc.autoTable({...TB,startY:y+3,head:[['Division','Working','OFF']],body,columnStyles:{0:{fontStyle:'bold',cellWidth:30}}})});
