@@ -111,6 +111,12 @@ function pinKeys_(depts) {
   depts.forEach(d => { if (d.id !== 'projects') ['T', 'P', 'A'].forEach(x => k.push('D_' + d.id + '_' + x)); });
   return k;
 }
+function pinLabel_(depts, k) {
+  const base = { ADMIN: 'Super Admin PIN', TEAM: 'Projects full time PIN', TMP: 'Projects temporary PIN', HR: 'HR PIN' };
+  if (base[k]) return base[k];
+  const m = /^D_([a-z]+)_([TPA])$/.exec(k); if (!m) return k;
+  return deptName_(depts, m[1]) + ' ' + { T: 'full time', P: 'temporary', A: 'department admin' }[m[2]] + ' PIN';
+}
 function writeCfg_(k, val) {
   const s = sheet_('Settings', ['Name', 'Value (do not edit)']); const v = s.getDataRange().getValues();
   for (let i = 1; i < v.length; i++) { if (v[i][0] === k) { s.getRange(i + 1, 2).setValue(JSON.stringify(val)); return; } }
@@ -151,7 +157,7 @@ function doPost0_(e) {
   if (r.action === 'setup') {
     if (team && admin) return out_({ ok: false, err: 'done' });
     if (!r.team || !r.admin || String(r.team).length < 4 || String(r.admin).length < 4 || r.team === r.admin) return out_({ ok: false, err: 'pin' });
-    P.setProperty('TEAM', hash_(r.team)); P.setProperty('ADMIN', hash_(r.admin)); setupSheets();
+    P.setProperty('TEAM', hash_(r.team)); P.setProperty('ADMIN', hash_(r.admin)); P.setProperty('PV_TEAM', String(r.team)); P.setProperty('PV_ADMIN', String(r.admin)); setupSheets();
     return out_({ ok: true, role: 'admin' });
   }
   // Test copy only: load a copy of data before any PIN exists (blocked once PINs are set)
@@ -235,19 +241,28 @@ function doPost0_(e) {
       return out_({ ok: true, staff: role === 'dadmin' ? list.filter(x => deptOfDiv_(depts, x.div) === dept) : list });
     }
     if (r.action === 'changePins') {
-      if (role !== 'admin') return out_({ ok: false, err: 'admin' });
-      const nw = { TEAM: r.team, ADMIN: r.admin, HR: r.hr, TMP: r.temp };
-      Object.keys(r.dpins || {}).forEach(id => { if (depts.some(d => d.id === id && id !== 'projects')) { const x = r.dpins[id] || {}; nw['D_' + id + '_T'] = x.t; nw['D_' + id + '_P'] = x.p; nw['D_' + id + '_A'] = x.a; } });
+      // Super Admin: any PIN. Department admin: only the 3 PINs of their own department.
+      if (role !== 'admin' && role !== 'dadmin') return out_({ ok: false, err: 'admin' });
+      const nw = {};
+      if (role === 'admin') { nw.TEAM = r.team; nw.ADMIN = r.admin; nw.HR = r.hr; nw.TMP = r.temp; }
+      Object.keys(r.dpins || {}).forEach(id => {
+        if (!depts.some(d => d.id === id && id !== 'projects')) return;
+        if (role === 'dadmin' && id !== dept) return;
+        const x = r.dpins[id] || {}; nw['D_' + id + '_T'] = x.t; nw['D_' + id + '_P'] = x.p; nw['D_' + id + '_A'] = x.a;
+      });
       const cur = {}; pinKeys_(depts).forEach(k => cur[k] = P.getProperty(k));
-      for (const k in nw) { if (nw[k]) { if (String(nw[k]).length < 4) return out_({ ok: false, err: 'pin' }); cur[k] = hash_(nw[k]); } }
-      const vals = Object.values(cur).filter(Boolean); if (new Set(vals).size !== vals.length) return out_({ ok: false, err: 'same' });
-      for (const k in cur) if (cur[k]) P.setProperty(k, cur[k]);
-      return out_({ ok: true });
+      const changed = [];
+      for (const k in nw) { if (nw[k]) { if (String(nw[k]).length < 4) return out_({ ok: false, err: 'pin' }); cur[k] = hash_(nw[k]); changed.push(k); } }
+      if (!changed.length) return out_({ ok: false, err: 'none' });
+      const vals = Object.values(cur).filter(Boolean); if (new Set(vals).size !== vals.length) { if (role !== 'admin') Utilities.sleep(1500); return out_({ ok: false, err: 'same' }); }
+      changed.forEach(k => { P.setProperty(k, cur[k]); P.setProperty('PV_' + k, String(nw[k])); });
+      return out_({ ok: true, changed: changed.map(k => pinLabel_(depts, k)) });
     }
     if (r.action === 'pinInfo') {
-      if (role !== 'admin') return out_({ ok: false, err: 'admin' });
-      const set = {}; pinKeys_(depts).forEach(k => set[k] = !!P.getProperty(k));
-      return out_({ ok: true, set });
+      if (role !== 'admin' && role !== 'dadmin') return out_({ ok: false, err: 'admin' });
+      const keys = role === 'admin' ? pinKeys_(depts) : ['T', 'P', 'A'].map(x => 'D_' + dept + '_' + x);
+      const set = {}, val = {}; keys.forEach(k => { set[k] = !!P.getProperty(k); const v = P.getProperty('PV_' + k); if (v && set[k]) val[k] = v; });
+      return out_({ ok: true, set, val });
     }
     if (r.action === 'addDept') {
       if (role !== 'admin') return out_({ ok: false, err: 'admin' });
@@ -265,7 +280,7 @@ function doPost0_(e) {
       const n = cfg.staff.filter(x => (d.divs || []).indexOf(x.div) >= 0).length;
       if (n) return out_({ ok: false, err: 'staff', n: n });
       const nd = depts.filter(x => x.id !== d.id); writeCfg_('depts', nd);
-      ['T', 'P', 'A'].forEach(k => P.deleteProperty('D_' + d.id + '_' + k));
+      ['T', 'P', 'A'].forEach(k => { P.deleteProperty('D_' + d.id + '_' + k); P.deleteProperty('PV_D_' + d.id + '_' + k); });
       sheet_('Change log', LH).appendRow([new Date(), r.by || '', 'Departments', '', '', '', '', 'Deleted department: ' + d.name]);
       return out_({ ok: true, depts: nd });
     }
@@ -292,7 +307,7 @@ function actDesc_(r, j) {
   }
   if (r.action === 'saveCfg') return r.hol ? 'Changed public holidays' : 'Changed settings';
   if (r.action === 'saveStaff') return 'Staff list: ' + String(r.what || 'updated').slice(0, 200);
-  if (r.action === 'changePins') return 'Changed PINs';
+  if (r.action === 'changePins') return 'Changed PINs' + (j && j.changed ? ': ' + j.changed.join(', ') : '');
   if (r.action === 'import') return 'Imported schedule data';
   if (r.action === 'addDept') return 'Added department: ' + String(r.name || '').slice(0, 30);
   if (r.action === 'delDept') return 'Deleted department: ' + String(r.id || '').slice(0, 30);
