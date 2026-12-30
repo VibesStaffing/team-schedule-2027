@@ -252,6 +252,8 @@ function doPost0_(e) {
       if (role === 'dadmin') {
         // Keep everyone outside this department exactly as saved; only this department's people can change
         list = list.filter(x => deptOfDiv_(depts, x.div) === dept);
+        // Only the Super Admin can remove a person completely; department admins use Access off or Last working day
+        if (mine.ids.some(id => !list.some(x => x.id === id))) return out_({ ok: false, err: 'remove' });
         const others = cfg.staff.filter(x => deptOfDiv_(depts, x.div) !== dept), taken = {};
         others.forEach(x => taken[x.id] = 1);
         if (list.some(x => taken[x.id])) return out_({ ok: false, err: 'id' });
