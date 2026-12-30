@@ -67,7 +67,7 @@ function cleanStaff_(list) {
     if (!id || !name || seen[id]) return; seen[id] = 1;
     const d = v => /^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) ? String(v) : '';
     out.push({ id, name, sid: String(x.sid || '').slice(0, 20), div: String(x.div || '').slice(0, 30), pos: String(x.pos || '').slice(0, 60),
-      type: x.type === 'Temporary' ? 'Temporary' : 'Full time', g: ['A', 'B', 'S'].indexOf(x.g) >= 0 ? x.g : 'A', on: x.on !== false, from: d(x.from), to: d(x.to) });
+      type: x.type === 'Temporary' ? 'Temporary' : 'Full time', g: ['A', 'B', 'S', '5'].indexOf(x.g) >= 0 ? x.g : 'A', on: x.on !== false, from: d(x.from), to: d(x.to) });
   });
   return out;
 }
