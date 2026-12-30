@@ -410,7 +410,8 @@ let DEPTS=[{id:'projects',name:'Projects',divs:['Director','HO','FOH AUH','FOH D
 let DIVS=[];const setDivs=()=>{DIVS=DEPTS.flatMap(d=>d.divs||[])};setDivs();
 const deptOf=p=>{const d=DEPTS.find(x=>(x.divs||[]).includes(p.div));return d?d.id:'projects'};
 let MYDEPT='',SEL=new Set();try{const s=JSON.parse(localStorage.getItem(LSK+'_sel')||'null');if(Array.isArray(s))SEL=new Set(s)}catch(e){}
-const rank=p=>/manager/i.test(p.pos||'')?0:/lead/i.test(p.pos||'')?1:2;
+// Projects: manager, then leads, then the rest. Other departments keep the order of their staff list (e.g. CPT in its pairs).
+const rank=p=>deptOf(p)!=='projects'?0:/manager/i.test(p.pos||'')?0:/lead/i.test(p.pos||'')?1:2;
 const sortStaff=l=>l.slice().sort((a,b)=>DIVS.indexOf(a.div)-DIVS.indexOf(b.div)||rank(a)-rank(b));
 let STAFF=SEED,TEAM=sortStaff(SEED);
 const ST={W:'Working office (no pending)',N:'Working onsite (no pending)',OST:'Onsite – travel',WFH:'Work from home',E:'Working office (pending)',F:'Working onsite (pending)',PNH:'Worked half day (pending ½)',ODP:'Worked OFF day – paid on site',O:'OFF',H:'Public holiday',A:'Annual leave',S:'Sick',UL:'Unpaid leave',EL:'Emergency leave',MAL:'Maternity leave',PAL:'Paternity leave',SPL:'Special leave',CPL:'Compassion leave',AB:'Absent',P:'Pending OFF',PLH:'Pending OFF – half day',PLA:'Advance pending OFF',PLP:'Pending OFF – paid on site',PLAP:'Advance pending OFF – paid on site',X:'Not with the team'};
