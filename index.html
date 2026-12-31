@@ -55,7 +55,7 @@ header{background:#0b0b0b;color:#fff}
 <div class="who"><span class="whoami" id="whoami"></span><span class="dot" id="live"></span><span id="status">Connecting…</span><span id="vaOnWrap"></span></div></div>
 <div id="deptBar" class="deptbar" hidden></div>
 <div id="cfm" class="cfm" hidden role="dialog" aria-modal="true" aria-labelledby="cfmT"><div class="cfmb"><h3 id="cfmT"></h3><p id="cfmP"></p><div class="cfmx"><button type="button" id="cfmNo">Cancel</button><button type="button" id="cfmYes" style="background:#c00;color:#fff;border-color:#c00">Yes, delete</button></div></div></div>
-<nav class="tabs" role="tablist" id="tabs"><button role="tab" data-v="plan" aria-selected="true">Original schedule</button><button role="tab" data-v="summary" aria-selected="false">Summary</button><button role="tab" data-v="person" aria-selected="false">Personal calendars</button><button role="tab" data-v="team" aria-selected="false">Team month view</button><button role="tab" data-v="sat" aria-selected="false">Saturdays</button><button role="tab" data-v="att" aria-selected="false">HR attendance</button><button role="tab" data-v="settings" aria-selected="false" id="tSet" hidden>Settings</button></nav>
+<nav class="tabs" role="tablist" id="tabs"><button role="tab" data-v="plan" aria-selected="true">Original schedule</button><button role="tab" data-v="summary" aria-selected="false">Summary</button><button role="tab" data-v="person" aria-selected="false">Personal calendars</button><button role="tab" data-v="team" aria-selected="false">Team month view</button><button role="tab" data-v="sat" aria-selected="false">Saturdays</button><button role="tab" data-v="att" aria-selected="false">HR attendance</button><button role="tab" data-v="settings" aria-selected="false" id="tSet" hidden>Settings</button><button role="tab" data-v="hist" aria-selected="false" id="tHist" hidden>Activity history</button></nav>
 </div></header>
 <div class="wrap"><div class="banner" id="banner"></div></div>
 <style>
@@ -230,9 +230,10 @@ dialog{border:0;border-radius:18px;padding:0;width:min(720px,94vw);max-height:84
 <p style="color:var(--mut);font-size:14px;margin-top:0">Add the dates once they are announced. They show as Public Holiday on everyone's calendar unless a person changes their own day.</p>
 <p id="hNote" hidden style="font-size:14px;margin:0 0 10px"><b>Set by Samir for all departments.</b> You can see them here but not change them.</p><form id="hForm" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><input type="date" id="hDate" min="2027-01-01" max="2027-12-31" required aria-label="Holiday date"><input id="hName" placeholder="Holiday name" aria-label="Holiday name"><button style="background:var(--pu);color:#fff;border-color:var(--pu)">Add holiday</button></form>
 <div class="scroll"><table id="hTable"></table></div></section>
+</main>
+
+<main class="wrap" id="v-hist" hidden>
 <div id="vaHistWrap"></div>
-
-
 </main>
 
 <script>
@@ -449,17 +450,17 @@ const ONP=new Set(['N','F','OST']),OPD=new Set(['ODP','PLP','PLAP']);
 const stats=p=>{let e=0,t=0,al=0,sk=0,po=0,onp=0,op=0;for(let m=0;m<12;m++)for(let d=1;d<=dim(m);d++){const x=day(p,m,d);if(x.v>0)e+=x.v;if(x.v<0)t-=x.v;if(x.s==='A')al++;if(x.s==='S')sk++;if(x.s==='P')po++;if(ONP.has(x.s))onp++;if(OPD.has(x.s))op++}const bf=+(CFG.open[p.id]||0);return{e,t,al,sk,po,onp,op,on:onp+op,bf,bal:bf+e-t}};
 
 /* who's online (admin only) */
-let PRES=null;const TABN={plan:'Original schedule',summary:'Summary',person:'Personal calendars',team:'Team month view',sat:'Saturdays',att:'HR attendance',settings:'Settings'};const ROLEN={admin:'Super Admin',team:'Team',hr:'HR',temp:'Temporary',dadmin:'Department admin'};
+let PRES=null;const TABN={plan:'Original schedule',summary:'Summary',person:'Personal calendars',team:'Team month view',sat:'Saturdays',att:'HR attendance',settings:'Settings',hist:'Activity history'};const ROLEN={admin:'Super Admin',team:'Team',hr:'HR',temp:'Temporary',dadmin:'Department admin'};
 function ago(ts){if(!ts)return 'Not yet';const d=new Date(ts),n=new Date();const hm=d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});if(d.toDateString()===n.toDateString())return 'Last seen today '+hm;const y=new Date(n);y.setDate(n.getDate()-1);if(d.toDateString()===y.toDateString())return 'Last seen yesterday '+hm;return 'Last seen '+d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' '+hm}
 function presOf(n){if(!PRES)return null;const o=PRES.online.find(x=>x.name===n);return o?{st:o.away?'away':'on',o}:{st:'off',ts:PRES.seen[n]||0}}
 function presCell(n){const p=presOf(n);if(!p)return '';if(p.st==='on')return '<span class="pd on"></span>Online now';if(p.st==='away')return '<span class="pd aw"></span>Away (schedule in background)';return '<span class="pd"></span>'+esc(ago(p.ts))}
 function setPres(p){if(!isAdmin){VA.hideOnline();return}PRES=p;VA.setPres(p);document.querySelectorAll('.psn[data-pn]').forEach(e=>e.innerHTML=presCell(e.dataset.pn))}
-window.addEventListener('hashchange',()=>{if(location.hash==='#settings'&&document.getElementById('vaHist'))VA.loadHistory()});$('vaOnWrap').innerHTML=VA.onlineHTML;VA.initOnline({me:()=>ME,names:()=>TEAM.filter(p=>p&&p.on!==false).map(p=>p.name),tabs:TABN,roles:ROLEN});
+window.addEventListener('hashchange',()=>{if(location.hash==='#hist'&&document.getElementById('vaHist'))VA.loadHistory()});$('vaOnWrap').innerHTML=VA.onlineHTML;VA.initOnline({me:()=>ME,names:()=>TEAM.filter(p=>p&&p.on!==false).map(p=>p.name).concat(isAdmin?HRN:[]),tabs:TABN,roles:ROLEN});
 document.addEventListener('visibilitychange',()=>{if(ME&&PIN)call({action:'ping'}).catch(()=>{})});
 
 /* tabs */
-const views=['plan','summary','person','team','sat','att','settings'];
-const show=v=>{if(!views.includes(v))v='plan';if(v==='settings'&&!canManage)v='plan';if(v==='summary'&&ROLE==='temp')v='person';if(v!=='settings')pinReset();if(v==='att'&&typeof renderAtt==='function')setTimeout(renderAtt,0);views.forEach(x=>$('v-'+x).hidden=x!==v);document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));if(location.hash!=='#'+v)history.replaceState(null,'','#'+v)};
+const views=['plan','summary','person','team','sat','att','settings','hist'];
+const show=v=>{if(!views.includes(v))v='plan';if(v==='settings'&&!canManage)v='plan';if(v==='hist'&&!isAdmin)v='plan';if(v==='hist')setTimeout(renderHist,0);if(v==='summary'&&ROLE==='temp')v='person';if(v!=='settings')pinReset();if(v==='att'&&typeof renderAtt==='function')setTimeout(renderAtt,0);views.forEach(x=>$('v-'+x).hidden=x!==v);document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));if(location.hash!=='#'+v)history.replaceState(null,'','#'+v)};
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)});
 window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
 
@@ -528,8 +529,10 @@ $('tMon').addEventListener('change',renderTeam);$('tDiv').addEventListener('chan
 
 /* settings */
 const deptSel=()=>(ROLE==='admin'||ROLE==='hr')&&SEL.size>0;
-const HOPT=()=>({call:b=>call(b),names:()=>TEAM.map(p=>p.name),people:()=>TEAM,divs:DIVS,app:'Vibes Team Schedule 2027',tabs:TABN,roles:ROLEN,keep:x=>!deptSel()||TEAM.some(p=>p.name===x.name)});
-const renderSettings=()=>{if(isAdmin&&!document.getElementById('vaRk')){$('vaRkWrap').innerHTML=VA.reportKeyHTML();VA.initReportKey({call:b=>call(b)})}if(isAdmin&&!document.getElementById('vaHist')){$('vaHistWrap').innerHTML=VA.historyHTML();VA.initHistory(HOPT())}const H=hol();$('hTable').innerHTML='<tr><th>Date</th><th>Holiday</th><th></th></tr>'+Object.keys(H).sort().map(k=>`<tr><td>${new Date(k+'T00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}</td><td>${esc(H[k])}</td><td>${isAdmin?`<button data-del="${k}" style="min-height:32px">Remove</button>`:''}</td></tr>`).join('');$('hForm').hidden=!isAdmin;$('hNote').hidden=isAdmin;renderDeptAdmin()};
+const HRP=()=>HRN.map(n=>({name:n,div:'HR',pos:'HR',type:'Full time'}));
+const HOPT=()=>({call:b=>call(b),names:()=>TEAM.map(p=>p.name).concat(HRN),people:()=>TEAM.concat(HRP()),divs:DIVS.concat(['HR']),app:'Vibes Team Schedule 2027',tabs:TABN,roles:ROLEN,keep:x=>!deptSel()||HRN.includes(x.name)||TEAM.some(p=>p.name===x.name)});
+function renderHist(){if(!isAdmin)return;if(!document.getElementById('vaHist')){$('vaHistWrap').innerHTML=VA.historyHTML();VA.initHistory(HOPT())}else VA.loadHistory()}
+const renderSettings=()=>{if(isAdmin&&!document.getElementById('vaRk')){$('vaRkWrap').innerHTML=VA.reportKeyHTML();VA.initReportKey({call:b=>call(b)})}const H=hol();$('hTable').innerHTML='<tr><th>Date</th><th>Holiday</th><th></th></tr>'+Object.keys(H).sort().map(k=>`<tr><td>${new Date(k+'T00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}</td><td>${esc(H[k])}</td><td>${isAdmin?`<button data-del="${k}" style="min-height:32px">Remove</button>`:''}</td></tr>`).join('');$('hForm').hidden=!isAdmin;$('hNote').hidden=isAdmin;renderDeptAdmin()};
 $('hForm').addEventListener('submit',e=>{e.preventDefault();if(!isAdmin)return;const k=$('hDate').value;if(!k)return;CFG.hol={...hol(),[k]:$('hName').value||'Public holiday'};$('hName').value='';saveCfg()});
 $('hTable').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b||!isAdmin)return;const H={...hol()};delete H[b.dataset.del];CFG.hol=H;saveCfg()});
 
@@ -817,7 +820,7 @@ const fillWho=r=>{const tm=r==='admin'?(STAFF.filter(p=>p.id==='samir').length?S
 $('whoBtn').onclick=async()=>{const v=$('whoSel').value;if(!v)return;ME=v;try{localStorage.setItem(LSK+'_me',ME)}catch(e){}showWho();gate('');if(ROLE==='temp'||ROLE==='dadmin'){await loadData(true)}else call({action:'ping'}).catch(()=>{});mineFirst();renderAll()};
 const mineFirst=()=>{const me=ROLE==='temp'?TEAM.find(p=>p.id===MYID):TEAM.find(p=>p.name===ME);if(me)cur.p=me.id};
 const loadData=async(first)=>{try{const r=await call({action:'load'});if(!r.ok){if(r.err==='pin'){logout('Please enter the PIN.');return}if(r.err==='noaccess'){ME='';try{localStorage.removeItem(LSK+'_me')}catch(e){}logout('Your access to the schedule is turned off. Please contact Samir.');return}throw r}
-  ROLE=r.role;isAdmin=ROLE==='admin';canManage=isAdmin||ROLE==='dadmin';canWrite=ROLE!=='hr';MYDEPT=r.dept||'';$('tSet').hidden=!canManage;if(r.cfg&&Array.isArray(r.cfg.depts)&&r.cfg.depts.length){DEPTS=r.cfg.depts;setDivs()}applyRoleUI();document.querySelector('#tabs [data-v=summary]').hidden=ROLE==='temp';
+  ROLE=r.role;isAdmin=ROLE==='admin';canManage=isAdmin||ROLE==='dadmin';canWrite=ROLE!=='hr';MYDEPT=r.dept||'';$('tSet').hidden=!canManage;$('tHist').hidden=!isAdmin;if(r.cfg&&Array.isArray(r.cfg.depts)&&r.cfg.depts.length){DEPTS=r.cfg.depts;setDivs()}applyRoleUI();document.querySelector('#tabs [data-v=summary]').hidden=ROLE==='temp';
   if(r.needName){TEMPS=r.temps||[];return}
   if(ROLE==='temp'){MYID=r.me||''}else MYID='';
   if(r.cfg&&r.cfg.staff)applyStaff(r.cfg.staff);
