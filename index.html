@@ -473,6 +473,14 @@ const ptags=p=>(p.type==='Temporary'?' <span class="tag tmp">Temp</span>':'')+(p
 // Division filters list only the divisions of the people this login can see (e.g. CPT sees only CPT)
 const fillDivOpts=()=>{const ds=DIVS.filter(d=>TEAM.some(p=>p.div===d));const html='<option value="">All divisions</option>'+ds.map(d=>`<option>${esc(d)}</option>`).join('');
  ['sDiv','tDiv','pDiv'].forEach(id=>{const s=$(id);if(!s||s.dataset.o===html)return;const v=s.value;s.innerHTML=html;s.dataset.o=html;s.value=ds.includes(v)?v:''})};fillDivOpts();
+// Department heading rows (with totals) when more than one department is shown (Super Admin / HR, All)
+const multiDept=()=>new Set(TEAM.map(deptOf)).size>1;
+const SUMK=['bf','e','t','bal','al','sk','onp','op','on'];
+const r5=v=>Math.round(v*2)/2;
+const deptGroups=items=>DEPTS.map(d=>({d,items:items.filter(x=>deptOf(x.p)===d.id)})).filter(g=>g.items.length);
+const grpTot=g=>{const t={};SUMK.forEach(k=>t[k]=r5(g.items.reduce((a,x)=>a+(+x.s[k]||0),0)));return t};
+const grpLbl=g=>`${g.d.name} · ${g.items.length} ${g.items.length===1?'person':'people'}`;
+const sumBody=(items,rowH)=>multiDept()?deptGroups(items).map(g=>{const t=grpTot(g);return`<tr class="sdept"><td colspan="4">${esc(grpLbl(g))}</td>${SUMK.map(k=>`<td class="num">${t[k]}</td>`).join('')}</tr>`+g.items.map(rowH).join('')}).join(''):items.map(rowH).join('');
 const renderSummary=()=>{
  const all=TEAM.map(p=>({p,s:stats(p)}));const nowT=TEAM.filter(p=>!(p.to&&p.to<TODK));
  const tot=all.reduce((a,x)=>a+x.s.bal,0),al=all.reduce((a,x)=>a+x.s.al,0),sk=all.reduce((a,x)=>a+x.s.sk,0),on=all.reduce((a,x)=>a+x.s.on,0),onp=all.reduce((a,x)=>a+x.s.onp,0),op=all.reduce((a,x)=>a+x.s.op,0);
@@ -481,7 +489,7 @@ const renderSummary=()=>{
  $('todayLbl').textContent=TODAY?now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}):'Shows from 1 January 2027';
  $('today').innerHTML=TODAY?(offT.length?offT.map(o=>`<span class="chip ${o.x.s}">${esc(o.p.name)} · ${ST[o.x.s]}</span>`).join(''):'<span style="color:var(--mut)">Everyone is working today.</span>'):'<span style="color:var(--mut)">This panel lights up once 2027 starts.</span>';
  const f=$('sDiv').value;
- $('sum').innerHTML='<thead><tr><th>Name</th><th>Staff ID</th><th>Division</th><th>Saturday</th><th class="num">B/F 2026</th><th class="num">+ Earned</th><th class="num">− Taken</th><th class="num">Balance</th><th class="num">AL days</th><th class="num">Sick</th><th class="num">Onsite not paid</th><th class="num">Onsite paid</th><th class="num">Onsite total</th></tr></thead><tbody>'+all.filter(x=>!f||x.p.div===f).map(({p,s})=>`<tr><td><button class="lnk" data-open="${p.id}">${esc(p.name)}</button>${ptags(p)}</td><td style="white-space:nowrap">${esc(p.sid||'')}</td><td>${p.div}</td><td><span class="tag">${gTxt(p.g)}</span></td><td class="num">${canManage?`<input class="bf" type="number" step="0.5" data-bf="${p.id}" value="${s.bf}" aria-label="Brought forward for ${esc(p.name)}">`:s.bf}</td><td class="num pos">${ck("e",p.id,s.e)}</td><td class="num neg">${ck("t",p.id,s.t)}</td><td class="num bal">${s.bal}</td><td class="num">${ck("al",p.id,s.al)}</td><td class="num">${ck("sk",p.id,s.sk)}</td><td class="num">${ck("onp",p.id,s.onp)}</td><td class="num">${ck("op",p.id,s.op)}</td><td class="num"><b>${ck("on",p.id,s.on)}</b></td></tr>`).join('')+'</tbody>';
+ $('sum').innerHTML='<thead><tr><th>Name</th><th>Staff ID</th><th>Division</th><th>Saturday</th><th class="num">B/F 2026</th><th class="num">+ Earned</th><th class="num">− Taken</th><th class="num">Balance</th><th class="num">AL days</th><th class="num">Sick</th><th class="num">Onsite not paid</th><th class="num">Onsite paid</th><th class="num">Onsite total</th></tr></thead><tbody>'+sumBody(all.filter(x=>!f||x.p.div===f),({p,s})=>`<tr><td><button class="lnk" data-open="${p.id}">${esc(p.name)}</button>${ptags(p)}</td><td style="white-space:nowrap">${esc(p.sid||'')}</td><td>${p.div}</td><td><span class="tag">${gTxt(p.g)}</span></td><td class="num">${canManage?`<input class="bf" type="number" step="0.5" data-bf="${p.id}" value="${s.bf}" aria-label="Brought forward for ${esc(p.name)}">`:s.bf}</td><td class="num pos">${ck("e",p.id,s.e)}</td><td class="num neg">${ck("t",p.id,s.t)}</td><td class="num bal">${s.bal}</td><td class="num">${ck("al",p.id,s.al)}</td><td class="num">${ck("sk",p.id,s.sk)}</td><td class="num">${ck("onp",p.id,s.onp)}</td><td class="num">${ck("op",p.id,s.op)}</td><td class="num"><b>${ck("on",p.id,s.on)}</b></td></tr>`)+'</tbody>';
 };
 $('sDiv').addEventListener('change',renderSummary);
 $('sum').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b){cur.p=b.dataset.open;renderPerson();show('person')}});
@@ -611,6 +619,8 @@ const libs={};const load=src=>libs[src]||(libs[src]=new Promise((ok,no)=>{const 
 const XL='https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js',PJ='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',PA='https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js';
 const stamp=()=>{const d=new Date();return`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`};
 const sumRows=()=>TEAM.map(p=>{const s=stats(p);return[p.name,p.sid||'',p.type||'',p.div,gTxt(p.g),s.bf,s.e,s.t,s.bal,s.al,s.sk,s.onp,s.op,s.on]});
+const sumRowsG=()=>{const all=TEAM.map(p=>({p,s:stats(p)})),one=({p,s})=>[p.name,p.sid||'',p.type||'',p.div,gTxt(p.g),s.bf,s.e,s.t,s.bal,s.al,s.sk,s.onp,s.op,s.on];
+ if(!multiDept())return{rows:all.map(one),grp:[]};const rows=[],grp=[];deptGroups(all).forEach(g=>{const t=grpTot(g);grp.push(rows.length);rows.push([grpLbl(g),'','','','',...SUMK.map(k=>t[k])]);g.items.forEach(x=>rows.push(one(x)))});return{rows,grp}};
 const SUMH=['Name','Staff ID','Type','Division','Saturday','B/F 2026','+ Earned','− Taken','Balance','AL days','Sick','Onsite not paid','Onsite paid','Onsite total'];
 const changes=ps=>{const out=[];ps.forEach(p=>{for(let m=0;m<12;m++)for(let d=1;d<=dim(m);d++){const x=day(p,m,d),o=defStatus(p,m,d);if(x.s!==o||x.n)out.push([p.name,p.div,fmtD(m,d),DN[new Date(2027,m,d).getDay()],ST[o],ST[x.s],x.v,x.n])}});return out};
 const CHH=['Name','Division','Date','Day','Original','Status','Pending','Note'];
@@ -631,6 +641,7 @@ const paint=sh=>{if(!sh['!ref'])return;const R=XLSX.utils.decode_range(sh['!ref'
   const codes=sh.__codes&&sh.__codes[r];
   if(codes!==undefined&&codes===null&&c===0&&cell){cell.s=DIVS_;continue}
   if(codes&&c>0&&codes[c]){if(!cell)sh[a]={t:'s',v:''};sh[a].s={...fillOf(codes[c]),alignment:{horizontal:'center',vertical:'center'}};continue}
+  if(sh.__grp&&sh.__grp[r]){if(!cell)sh[a]={t:'s',v:''};sh[a].s=DIVS_;continue}
   if(!cell)continue;
   if(r===hr&&hr>=0){cell.s=HDR;continue}
   if(sh.__keyRows&&sh.__keyRows[r]){cell.s=c===0?fillOf(sh.__keyRows[r]):BASE;continue}
@@ -648,10 +659,10 @@ const pdfLegend=(doc,y)=>{const W=doc.internal.pageSize.getWidth();let x=10;doc.
 const TB={didParseCell:colorCell,theme:'grid',styles:{font:'helvetica',fontSize:8,cellPadding:1.6,lineColor:[220,220,220]},headStyles:{fillColor:[11,11,11],textColor:255,fontStyle:'bold'},alternateRowStyles:{fillColor:[248,248,246]},margin:{left:10,right:10}};
 const gridSheet=g=>{const rows=g.body.map(b=>b.div?[b.div]:b.r);const sh=ws(g.head,rows,[22,...g.head.slice(1).map(()=>6)]);delete sh['!autofilter'];sh.__codes={};g.body.forEach((b,i)=>sh.__codes[i+1]=b.div?null:b.c);addKeyRows(sh,rows.length+2);return sh};
 const EXPORTS={
- 'sum-xlsx':async()=>{await load(XL);const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws(SUMH,sumRows(),[22,10,11,12,11,9,9,9,9,8,7,13,11,11]),'Summary');XLSX.utils.book_append_sheet(wb,ws(CHH,changes(TEAM),[22,12,13,6,26,26,8,40]),'Changes & notes');
+ 'sum-xlsx':async()=>{await load(XL);const wb=XLSX.utils.book_new();{const G=sumRowsG(),S=ws(SUMH,G.rows,[26,10,11,12,11,9,9,9,9,8,7,13,11,11]);S.__grp={};G.grp.forEach(i=>S.__grp[i+1]=1);XLSX.utils.book_append_sheet(wb,S,'Summary')}XLSX.utils.book_append_sheet(wb,ws(CHH,changes(TEAM),[22,12,13,6,26,26,8,40]),'Changes & notes');
   for(let m=0;m<12;m++){XLSX.utils.book_append_sheet(wb,gridSheet(teamGrid(m,'')),MN[m].slice(0,3)+' schedule')}
   await saveFile(`Vibes_Team_Schedule_2027_Summary_${stamp()}.xlsx`,wbOut(wb))},
- 'sum-pdf':async()=>{const doc=await pdfDoc('landscape');let y=pdfHead(doc,'Team Schedule 2027 · Summary');y=pdfLegend(doc,y);doc.autoTable({...TB,startY:y,head:[SUMH.map(h=>h.replace('−','-'))],body:sumRows(),columnStyles:{8:{fontStyle:'bold'}}});
+ 'sum-pdf':async()=>{const doc=await pdfDoc('landscape');let y=pdfHead(doc,'Team Schedule 2027 · Summary');y=pdfLegend(doc,y);{const G=sumRowsG(),gs=new Set(G.grp);doc.autoTable({...TB,startY:y,head:[SUMH.map(h=>h.replace('−','-'))],body:G.rows,columnStyles:{8:{fontStyle:'bold'}},didParseCell:dt=>{TB.didParseCell(dt);if(dt.section==='body'&&gs.has(dt.row.index)){dt.cell.styles.fillColor=[11,11,11];dt.cell.styles.textColor=[186,255,0];dt.cell.styles.fontStyle='bold'}}})}
   const ch=changes(TEAM);doc.setFontSize(11);doc.setFont('helvetica','bold');let y2=doc.lastAutoTable.finalY+10;if(y2>260){doc.addPage();y2=20}doc.text(`Changes from the original and notes (${ch.length})`,10,y2);doc.autoTable({...TB,startY:y2+3,head:[CHH],body:ch.length?ch.map(r=>[...r.slice(0,6),fvx(r[6]),r[7]]):[['No changes yet','','','','','','','']],columnStyles:{7:{cellWidth:45}}});
   await saveFile(`Vibes_Team_Schedule_2027_Summary_${stamp()}.pdf`,doc.output('blob'))},
  'per-xlsx':async()=>{await load(XL);const p=P(),s=stats(p);const wb=XLSX.utils.book_new();
@@ -913,6 +924,7 @@ window.VTS={team:()=>TEAM,stats,loadData,cur,renderPerson,renderDays};
 .pinw{display:flex;gap:6px}
 .deptbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:10px clamp(16px,2.2vw,40px) 0;color:#cfd5d8;font-size:13px}
 .deptbar b{margin-right:4px;font-weight:600}
+#sum tr.sdept td{background:#0b0b0b;color:#baff00;font-weight:700;font-size:13px}
 .curpins{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0 0 14px;font-size:14px}
 .curpins span.k{color:var(--mut)}
 .pvv{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;letter-spacing:1px;margin:0 4px}
